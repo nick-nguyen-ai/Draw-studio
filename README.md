@@ -1,6 +1,6 @@
 # Draw Studio
 
-[Try the blank canvas](https://nick-nguyen-ai.github.io/Draw-studio/) · [Try the component editor](https://nick-nguyen-ai.github.io/Draw-studio/components.html) · [Internal adoption guide](#internal-adoption-guide) · [Coding agent brief](#coding-agent-brief)
+[Try the blank canvas](https://nick-nguyen-ai.github.io/Draw-studio/) · [Try the component editor](https://nick-nguyen-ai.github.io/Draw-studio/components.html) · [Internal adoption guide](#internal-adoption-guide) · [Coding agent brief](#coding-agent-brief) · [Project component design](#design-guide-for-project-components)
 
 **Use synthetic examples on the public demo.** Keep internal diagrams, project names, configuration and changes in your approved environment. The public website is not required to run the software internally.
 
@@ -38,6 +38,9 @@ approved local source snapshot. Read the internal repository instructions
 and this README first. Work only in the internal workspace. Do not send
 code, logs, diagrams or configuration upstream. Do not use the public
 demo as an iframe, runtime dependency or test destination.
+
+For project-specific blocks, follow the Design guide for project components
+in this README. Reuse existing roles and verify both editors.
 
 1. Inspect the host repository for routing, static assets, identity,
    authorisation, headers, storage, downloads, approved build tools,
@@ -421,12 +424,172 @@ For a synthetic test, save the following as `sample-components.json` in a **test
 
 **Before enabling untrusted imports or persistent restore**, define one validation path per format. Check byte size before parsing, cap total points and string lengths, validate unique IDs and link endpoints, bound geometry and style values, reject unknown role indices and unsupported structures, and rebuild clean objects from permitted fields. Check legacy node and edge counts before conversion. Keep the last good draft unchanged on failure. Treat restored data and internally shared files as untrusted. Prefer DOM text nodes and typed SVG attributes where possible. Review all string-generated markup, especially `paper.innerHTML`, `board.innerHTML`, catalogue tiles and the standalone SVG export. Test ordinary punctuation, Unicode, multiline labels and invalid inputs. Do not accept arbitrary HTML, executable SVG, remote assets or URLs as catalogue entries.
 
-### Customise the component catalogue without breaking diagrams
+## Design guide for project components
 
-- Start with a new group of labels that reuse existing roles in `system.js`. For example, add `'Planning': ['6 Facilitator', '7 Open question', '1 Review step']` inside `groups` before `catalog` is derived. Check both search views, drag-and-drop and exported files.
-- Role IDs are positional. For example, `6` denotes Actor and `7` denotes Annotation. Keep `families`, `shapes`, `shapeArt`, `port`, `card` and the component editor’s `types` and `paths` consistent. Prefer adding presets over adding new shapes. Never reorder role or relationship arrays without a document migration.
-- Change shared design tokens and both style sheets together. Replace demonstration text in `example()` and the component `base` only with reviewed examples. Check label clipping, colour contrast and print/export appearance.
-- If adding document fields, introduce explicit format and schema versions. Preserve a reader for the two current unversioned formats. Test migration with original and updated fixtures. Keep an untouched backup when conversion loses information.
+**Treat a new name as a preset first.** A preset is a named diagram block that inherits an existing role’s artwork. A role determines the silhouette, decoration, connector geometry and text layout. A project name, team, workflow stage or product line is not by itself a reason to invent a new role.
+
+Use the host design system for the navigation tab, page heading and access messages. Use Draw Studio’s shared renderer for everything drawn on the board. A project-specific diagram block does not need its own React component, CSS file or icon library.
+
+### Brief to give the internal coding agent
+
+```text
+Add a project catalogue to both Draw Studio editors. Use the approved
+component names and purpose statements supplied in the internal workspace.
+Read this design guide, system.js, both editors and controls.js first.
+Inspect Design system in the component editor for visual references.
+
+Return a mapping of approved name | purpose | existing role | k | reason |
+display title | unresolved question. Use behaviour to choose a role.
+Keep exact names when they fit. Flag ambiguous meanings and long names.
+Do not invent project facts, new colours, icons, roles or relationship types.
+
+Implement agreed entries as data in one shared catalogue. Render with
+shapeArt and card. Keep existing IDs, shapes, typography, ports, selection
+states, export behaviour and the host navigation. Apply the description
+and safe-label changes below if needed in the internal revision.
+
+Demonstrate the new group in both editors. Compare each new block with a
+stock block of the same role. Test click, drag, search, connections, editing,
+theme switching and permitted exports. Return the map, changed files,
+screenshots using synthetic data, tests and any deliberate differences.
+Keep private names, screenshots and catalogue files in the internal project.
+```
+
+### Choose the smallest change
+
+| Need | Implementation | Files to change |
+| --- | --- | --- |
+| One block for one meeting | Open Component canvas → Create component. Select a role, enter title and purpose, preview and place it. | None. Placing a block does not register a reusable preset. |
+| A permanent group of project names | Add a group before catalogue construction. Use existing roles. | `system.js` for title-only entries |
+| Reusable titles and purpose statements | Use the data-only extension below and preserve descriptions on insertion. | `system.js`, `canvas.js` and the component editor’s `tile` function |
+| A genuinely different visual meaning | Document what none of the 16 roles can communicate. Review the proposed silhouette alongside existing roles. | Follow the new-role checklist only after design review. |
+| A new toolbar, tab or button | Use the host’s navigation or the relevant editor’s control styles. | Host layout or editor controls, outside the diagram catalogue |
+
+**Example classification.** A “Review” label could represent a team, a process, a policy check or a decision. Ask what it does. “People who investigate cases” maps to Actor. “Coordinates investigation” maps to Workflow. “Checks mandatory evidence” maps to Control. “Chooses a route” maps to Decision. Preserve an unresolved item in the mapping if its purpose is unknown.
+
+### Existing role reference
+
+The numeric `k` persists in saved boards. Match by responsibility. Examples are fictional and do not define any internal architecture.
+
+| k | Family | Existing silhouette | Use for | Sample display title |
+| --- | --- | --- | --- | --- |
+| 0 | Surface | Browser | A screen or user-facing entry point | Intake portal |
+| 1 | Workflow | Process | Sequencing tasks or coordinating handoffs | Case routing |
+| 2 | Agent | Agent hexagon | An assistant that reasons or chooses tools | Review assistant |
+| 3 | Knowledge | Open book | Curated information or a reference source | Policy library |
+| 4 | Service | Chamfered rectangle | Callable capability, API or adapter | Search API |
+| 5 | Store | Cylinder | Persistent records, databases or indexes | Case records |
+| 6 | Actor | Person | A human role or team | Review team |
+| 7 | Annotation | Folded note | An assumption, risk or workshop note | Open question |
+| 8 | Control | Shield | A guardrail, required check or constraint | Evidence check |
+| 9 | Cloud | Cloud | Compute, hosting or infrastructure | Runtime cluster |
+| 10 | Delivery | Pipeline | Build, release and deployment activity | Release pipeline |
+| 11 | Telemetry | Monitor | Metrics, traces, logs and operational monitoring | Run metrics |
+| 12 | Event | Message | A signal, message, topic or queue | Case received |
+| 13 | Decision | Diamond | A branch or routing choice | Eligible? |
+| 14 | Model | Model orbit | Inference model used by another component | Language model |
+| 15 | Identity | Lock | Identity provider, authentication or credentials | Identity provider |
+
+Keep concepts separate when they have different responsibilities. For example, an agent calls a model. A search service queries an index. A policy library describes rules that a control enforces. Reusing a role across teams keeps these distinctions legible.
+
+### Follow the shared visual rules
+
+Open **Component canvas → Design system** to inspect the gallery, sample, colours and relationship patterns. Where downloads are permitted, `controls.js` exposes a design-system JSON export with tokens, roles, SVG previews, connectors, catalogue and example. Use it as a reference snapshot. Edit the underlying catalogue in source. The export is not an installable theme.
+
+| Property | Current implementation | Agent instruction |
+| --- | --- | --- |
+| Palette | Accent `#ffcc00`, ink `#1b1b1b`, muted `#515151`, surface `#ffffff`, line `#bcbcbc`, paper `#f6f6f4`, soft `#fff4bf` | Use `tokens`. Let `shapeArt` handle special fills, including the yellow agent and dark model. No team-specific fill overrides. |
+| Typography | Arial with sans-serif fallback. Title 16 bold, detail 14 regular in SVG units | Keep `card` and the editor’s `txt` helper. Do not shrink type for long names. |
+| Text fit | `card` shortens titles beyond 24 and descriptions beyond 26 UTF-16 code units. Narrow roles have smaller text widths. | Aim for a short noun phrase and one purpose line. Check the actual render. Use approved aliases for long names and retain the canonical mapping internally. |
+| Sizing | Blank components start at 248 × 112. Artwork is centred on local (0, 0). Native silhouettes vary by role. | Reuse `make` and `addCard`. Preserve proportional resizing and role-specific label offsets. |
+| Geometry | Token step 4, radius 12, icon 24. Shared outlines use 1.7 units normally and 6 for miniature artwork. | These tokens are references. Preserve existing paths and decoration instead of forcing every shape to the same radius. |
+| Preview and selection | `shapeArt(k, false, true)` draws palette art. `card` draws the on-board label and shadow. The component editor highlights the active role. Blank uses selection bounds and handles. | Preserve each editor’s interactions. Do not hard-code a selected appearance into a preset. |
+| Sketch and Clean | The blank editor keeps shared component artwork stable in both modes. Freeform shapes change style. | Do not apply the freehand filter to component cards. |
+| Relationships | Component links use `connectors` and `port`. Blank arrows use bounding geometry in `anchor` and `ends`. | Keep typed links in the component editor. Use the existing flow flag. Ownership, dependency, deployment and observation links remain static. |
+
+### Implement a project group
+
+**Option A — titles only.** For a small catalogue, insert this after the `groups` declaration and before `const catalog` in `system.js`. Use a unique group name. Replace the fictional entries only inside the private project. Do not also apply option B to the same group.
+
+```js
+groups["Project workspace"] = [
+  "0 Intake portal",
+  "1 Case routing",
+  "2 Review assistant",
+  "3 Policy library",
+  "8 Evidence check"
+]
+```
+
+The current parser splits on the first space. The prefix is the numeric role ID. It sets the detail to an empty string. Both selectors derive their list from `groups`. Apply the safe title rendering change below for project labels, even when using option A.
+
+**Option B — titles with purpose statements.** Recommended when project components should be self-explanatory. This is a proposed internal patch, not functionality already shipped in the public catalogue. Keep the original `const catalog` construction intact. Insert the following **immediately after** it in `system.js`. The group must exist before either editor initialises its selector.
+
+```js
+const projectGroup = "Project workspace"
+const projectPresets = [
+  { k: 0, t: "Intake portal",    d: "Collect requests" },
+  { k: 1, t: "Case routing",     d: "Coordinate handoffs" },
+  { k: 2, t: "Review assistant", d: "Summarise evidence" },
+  { k: 3, t: "Policy library",   d: "Provide guidance" },
+  { k: 8, t: "Evidence check",   d: "Check required fields" }
+]
+
+if (Object.hasOwn(groups, projectGroup)) throw new Error("Duplicate preset group")
+const seen = new Set()
+for (const item of projectPresets) {
+  const { k, t, d } = item
+  if (Object.keys(item).some(key => !["k", "t", "d"].includes(key)) ||
+      !Number.isInteger(k) || k < 0 || k >= families.length ||
+      typeof t !== "string" || !t.trim() || t !== t.trim() || t.length > 24 ||
+      typeof d !== "string" || !d.trim() || d !== d.trim() || d.length > 26 ||
+      /[\r\n\t]/.test(t + d) || seen.has(t.toLowerCase())) {
+    throw new Error("Invalid or duplicate project preset")
+  }
+  seen.add(t.toLowerCase())
+}
+groups[projectGroup] = projectPresets.map(({ k, t }) => k + " " + t)
+catalog.push(...projectPresets.map(({ k, t, d }) => ({ group: projectGroup, k, t, d })))
+```
+
+The example deliberately rejects labels that would be shortened, so the author must resolve them before release. Run the checks in CI before publishing. This snippet is for a trusted, source-controlled list. Avoid loading a remote catalogue during page startup. For many projects, keep each private list in its own reviewed data file and compile or load only the permitted catalogue before the editor starts. Do not bundle restricted names into a shared client and rely on filtering to hide them.
+
+**Preserve descriptions in both editors.** In `canvas.js`, change the final insertion inside `addCard(item, x, y)` to the following. Preserve the existing positioning loop. Both click and drop call this function. In the original component editor, `add` already copies `item.d`.
+
+```js
+insert({
+  ...make("Component", x, y, 248, 112, item.t),
+  k: item.k,
+  d: item.d ?? ""
+})
+```
+
+**Render titles as text.** In `components.html`, or the extracted `component-editor.js`, find `tile(item)`. The original app appends `t` directly to SVG markup. Replace only that assignment with these statements. Keep the existing append and pointer handlers. The blank palette already escapes its title.
+
+```js
+b.innerHTML = '<svg width="46" height="27" viewBox="-130 -65 260 130">' +
+  shapeArt(k, false, true) + '</svg>'
+b.append(document.createTextNode(t))
+```
+
+Do not accept HTML, SVG paths, colours, fonts, icon URLs, scripts or CSS from the preset list. The current document stores copies of the role, title and detail. A catalogue rename affects newly inserted cards. It does not rename existing user diagrams. Avoid silently overwriting user edits.
+
+### If a new role is genuinely necessary
+
+1. Show the proposed responsibility, nearest existing roles and why their meaning would mislead a reader. Get a design decision before expanding the visual vocabulary. Do not introduce a new role just for branding.
+2. Append to `families` and `shapes`. Preserve every previous index. A shape tuple contains name, half-width, half-height, trusted SVG path, text offset and optional top/bottom port distances. Keep artwork inside the expected preview and export bounds, including the shadow.
+3. Extend `shapeArt` decoration at the same index. Reuse the existing palette and stroke rules. Review `card` text width, contrast, offsets and narrow shapes. Use the same artwork for the gallery, editor, miniature and exports.
+4. Check `paths` and the `types` construction in the component editor. The first eight entries are declared there and extra paths map to `families[i + 8]`. Its importer checks `types[k]`, while the blank editor checks `shapes[k]`. A role can render yet fail to reopen if those lists diverge.
+5. Check `port` for left, right, top and bottom, especially asymmetric outlines. Check the blank editor’s generic bounds separately. Review overlap placement, fit, selection, preview, connector endpoints and PNG/SVG cropping.
+6. Update the design-system export version and document compatibility if the role vocabulary changes. Older clients may reject unknown role IDs. Preserve the prior reader for existing files and provide an explicit upgrade path. Never reuse a retired ID for a different meaning.
+
+### Design acceptance criteria
+
+- **Mapping:** every requested component has an approved name, purpose and role, or an explicit unresolved question. A preset-only change leaves tokens, roles, paths, connector definitions and existing sample boards unchanged.
+- **Visual comparison:** place a stock and new preset of the same role side by side at 100% zoom with matching selection state. Only text should differ. Compare thumbnails, selected and unselected states, long labels, the dark model, and a narrow decision.
+- **Both editors:** locate the group, search by name, click and drag items onto each canvas. Confirm that title and purpose survive insertion, editing, duplication where supported, undo and redo. Check labels containing an ampersand and punctuation.
+- **Integration:** navigate through the host tab, switch siblings and return. Check the small-screen layout. In Blank, resize and switch themes. In Component, inspect all four connection directions and play a flow alongside a static relationship.
+- **Files:** where permitted, round-trip native JSON in each editor and open a pre-change fixture. Compare title, detail, role and connections. Inspect PNG in both editors and SVG in Blank. Keep evidence and private examples inside the destination environment.
 
 ## 5. Fit the internal browser and hosting controls
 
