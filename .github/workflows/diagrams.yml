@@ -1,0 +1,30 @@
+name: Diagram contributions
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagrams:
+    name: Validate diagrams
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate the merged catalogue with the existing rules
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:tools/diagrams.py"; then
+            git show "$BASE:tools/diagrams.py" > "$RUNNER_TEMP/base-rules.py"
+            python3 -I "$RUNNER_TEMP/base-rules.py" check --base "$BASE"
+          fi
+          python3 -I tools/diagrams.py check
+          python3 -I tools/diagrams.py test
