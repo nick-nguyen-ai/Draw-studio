@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "title": "Request review",
+  "summary": "Map the handoff between a requester and a review team.",
+  "category": "workflow",
+  "editor": "component"
+}
