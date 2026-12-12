@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {"id": 1, "k": 6, "x": -170, "y": 0, "t": "Requester", "d": "Prepare a request"},
+    {"id": 2, "k": 1, "x": 170, "y": 0, "t": "Review", "d": "Assess the request"}
+  ],
+  "edges": [
+    {"id": 3, "a": 1, "b": 2, "rel": 0, "t": "Submit"}
+  ]
+}
