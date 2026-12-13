@@ -1,0 +1,12 @@
+# Only public runtime files belong in the branch-based Pages build.
+exclude:
+  - .github
+  - .gitignore
+  - README.md
+  - TESTING.md
+  - CONTRIBUTING.md
+  - tools
+  - tests
+  - skills
+  - dist
+  - "**/meta.json"
