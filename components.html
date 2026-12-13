@@ -15,7 +15,14 @@
 <div class=row><button id=spec>Design JSON</button><button id=place class="primary push">Add to canvas</button></div><hr>
 <details open><summary>Design system · v0.2</summary><div id=gallery></div><div id=styles></div><p id=face></p><p>4 px grid · Role-based silhouettes · 16 px bold titles · 14 px descriptions. Selection adds a yellow halo. Notes use a yellow surface.</p>
 <div id=motion class=row></div><p>Use directed lines for actions and labelled links for relationships. Play illustrates the direction of active flows. Static relationships stay still. This is a simulation.</p><button id=downloadSystem>Download design system</button></details></dialog>
-<script src="config.js"></script><script src="system.js"></script><script src="studio.js"></script><script>
+<script src="config.js"></script><link rel="stylesheet" href="technology.css">
+<script src="technology/catalog.js"></script>
+<script src="technology.js"></script>
+<script src="technology/service.js"></script>
+<script src="technology/brand.js"></script>
+<script src="technology/resource.js"></script>
+<script src="technology/group.js"></script>
+<script src="system.js"></script><script src="studio.js"></script><script>
 const $=id=>document.getElementById(id),board=$('board'),types=[
 ['Portal','#2563ce','M2 4H22V20H2ZM2 9H22M6 6.5h1'],
 ['Workflow','#5744cb','M8 2h8v6H8zM12 8v5M5 16v-3h14v3M2 16h6v6H2zM16 16h6v6h-6z'],
@@ -52,7 +59,7 @@ function draw(){let w=board.clientWidth/z,h=board.clientHeight/z;board.setAttrib
 function point(e){let r=board.getBoundingClientRect();return [cx+(e.clientX-r.left-r.width/2)/z,cy+(e.clientY-r.top-r.height/2)/z]}
 function pick(o){sel=o;$('relLabel').hidden=o.k!=null;$('relation').value=o.rel??0;$('edit').hidden=false;$('titleIn').value=o.t;$('details').hidden=o.k==null;$('desc').value=o.d||'';$('kind').value=o.k;draw()}
 for(let [id,k] of [['titleIn','t'],['desc','d'],['kind','k']])$(id).oninput=e=>{if(!sel)return;let old=snap();sel[k]=k==='k'?+e.target.value:e.target.value;commit(old)}
-function add(k,x,y,item){if(preview)return;clear();let old=snap(),o={id:uid(),k,x,y,t:item.t,d:item.d};while(model.nodes.some(n=>Math.abs(n.x-o.x)<240&&Math.abs(n.y-o.y)<114))o.y+=128;model.nodes.push(o);$('palette').classList.remove('open');commit(old);fit();pick(o)}
+function add(k,x,y,item){if(preview)return;clear();let old=snap(),o={id:uid(),k,x,y,t:item.t,d:item.d,...(item.tech?{tech:item.tech,display:item.display}:{})};while(model.nodes.some(n=>Math.abs(n.x-o.x)<240&&Math.abs(n.y-o.y)<114))o.y+=128;model.nodes.push(o);$('palette').classList.remove('open');commit(old);fit();pick(o)}
 function tile(item){let {t,k}=item;let b=document.createElement('button');b.innerHTML='<svg width="46" height="27" viewBox="-130 -65 260 130">'+shapeArt(k,false,true)+'</svg>';b.append(document.createTextNode(t));$('tiles').append(b);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let moved=false;b.onpointermove=f=>{if(Math.hypot(f.clientX-e.clientX,f.clientY-e.clientY)>6){moved=true;Object.assign($('ghost').style,{left:f.clientX+'px',top:f.clientY+'px'});$('ghost').hidden=false;$('ghost').textContent=t}};b.onpointerup=f=>{b.onpointermove=null;$('ghost').hidden=true;if(!moved)add(k,cx,cy,item);else if(document.elementFromPoint(f.clientX,f.clientY)?.closest('#board'))add(k,...point(f),item)}};b.onclick=e=>{if(!e.detail)add(k,cx,cy,item)}}
 board.onpointerdown=e=>{if(drag)return;let o=all().find(n=>String(n.id)===e.target.closest('[data-id]')?.dataset.id);
 if(link&&o?.k!=null){if(!start){start=o;msg('Choose the destination block');draw()}else if(start!==o){let old=snap();if(!model.edges.some(q=>q.a===start.id&&q.b===o.id))model.edges.push({a:start.id,b:o.id,id:uid(),t:''});clear();commit(old)}return}

@@ -1,0 +1,13 @@
+AI|14|OpenAI,Anthropic,Claude,Claude Code,Google Gemini,DeepSeek,Mistral AI,Hugging Face,Ollama,Meta,xAI,Groq,Cohere,Perplexity,Stability AI,Grok
+AI tools|4|LangChain,LangGraph,LlamaIndex,Pydantic,MLflow,TensorFlow,PyTorch,Scikit-learn,Jupyter,NumPy,pandas,Keras,OpenCV,Gradio,Streamlit,Weights and Biases,Langfuse
+Cloud|9|AWS,Azure,Google Cloud,Cloudflare,DigitalOcean,Vercel,Netlify,Heroku,OpenStack,VMware
+Databases|5|PostgreSQL,Redis,MySQL,MariaDB,MongoDB,Oracle,Microsoft SQL Server,SQLite,Cassandra,Neo4j,Elasticsearch,OpenSearch,InfluxDB,CouchDB,ClickHouse,Supabase,Firebase,DuckDB,Pinecone,Weaviate,Qdrant,Milvus,Chroma,MinIO,Memcached
+Data|5|Databricks,Snowflake,Apache Spark,dbt,Apache Flink,Apache Hadoop,Trino,Presto,Apache Hive,Power BI,Tableau,Looker,Apache Superset,Polars
+Integration|12|Apache Kafka,RabbitMQ,Apache Pulsar,NATS
+Workflow|1|Temporal,Apache Airflow,Camunda,n8n,Prefect,Argo,Zapier
+Infrastructure|9|Docker,Kubernetes,Terraform,NGINX,Helm,Ansible,Red Hat OpenShift,Podman,Envoy,HAProxy,Istio,Linux,Ubuntu,Windows,HashiCorp Vault,Consul,Pulumi
+Development|4|Python,TypeScript,JavaScript,Java,Go,Rust,C++,C Sharp,Kotlin,Scala,Ruby,PHP,Swift,R,Node.js,FastAPI,Django,Flask,Spring,React,Angular,Vue.js,Next.js,GraphQL,Postman,Swagger,gRPC,VS Code,Visual Studio,IntelliJ IDEA,.NET,Express,Nuxt
+Delivery|10|GitHub,GitLab,Git,GitHub Actions,Bitbucket,Jenkins,Azure DevOps,Bamboo,CircleCI,SonarQube,JFrog,Gradle,Apache Maven,npm,PyPI
+Observability|11|Grafana,Prometheus,OpenTelemetry,Splunk,Datadog,Dynatrace,New Relic,Sentry,Elastic,Kibana,Jaeger
+Workspace|0|Atlassian,Jira,Confluence,Slack,Microsoft Teams,SharePoint,Microsoft Excel,PowerPoint,Salesforce,Figma,Notion,Miro,Zoom,Google Drive
+Identity|15|Okta,Auth0,Keycloak,OAuth,1Password

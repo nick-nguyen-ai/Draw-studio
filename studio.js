@@ -58,6 +58,11 @@ const DS = (() => {
       )
         fail("Invalid node ID");
       ids.add(n.id);
+      if (
+        ("tech" in n || "display" in n) &&
+        (!(component || n.kind === "Component") || !Tech.valid(n))
+      )
+        fail("Unknown technology or display style");
       if (component || n.kind === "Component") {
         if (!Number.isInteger(n.k) || !shapes[n.k]) fail("Unknown role");
       }
@@ -295,6 +300,7 @@ const DS = (() => {
       lines +
       nodes
         .map((o) => {
+          if (o.tech) return Tech.card(o, false, esc);
           let [a, b] = sz(o),
             c = Number.isInteger(o.k) && shapes[o.k],
             shade = c ? (o.k === 14 ? "white" : "#222") : o.ink;

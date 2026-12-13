@@ -23,6 +23,11 @@ def build():
     (out/'catalog.json').write_text(json.dumps(data,sort_keys=True,ensure_ascii=False)+'\n',encoding='utf8')
     for name in ('index.html blank.html components.html theme.css canvas.css studio.css system.js controls.js canvas.js config.js studio.js home.js extras.js').split():
         shutil.copyfile(name,out/name)
+    for name in ['technology.js','technology.css']:
+        shutil.copyfile(name,out/name)
+    (out/'technology').mkdir()
+    for name in ['catalog.js','brand.js','service.js','group.js','resource.js','AWS-icons-LICENSE.txt']:
+        shutil.copyfile(Path('technology')/name,out/'technology'/name)
     print('Built',len(data),'entries')
 
 if __name__=='__main__':

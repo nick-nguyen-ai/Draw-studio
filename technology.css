@@ -1,0 +1,141 @@
+#techPicker {
+  box-sizing: border-box;
+  width: min(930px, 96vw);
+  max-width: 96vw;
+  height: min(740px, 90dvh);
+  max-height: 90dvh;
+  padding: 20px;
+  border: none;
+  background: #fff;
+  border-radius: 20px;
+  color: #20232a;
+  margin: auto;
+  overflow: hidden;
+  box-shadow: 0 18px 75px #0002;
+  font:
+    14px Arial,
+    sans-serif;
+}
+#techPicker[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#techPicker::backdrop {
+  background: #16191f66;
+}
+#techPicker header,
+#techPicker .techSummary {
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: auto;
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex: none;
+}
+#techPicker h2 {
+  font: 700 22px Arial;
+  margin: 0;
+}
+#techPicker button,
+#techPicker select,
+#techPicker input {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid #dcdee3;
+  color: inherit;
+  background: white;
+  border-radius: 10px;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  width: auto;
+}
+#techPicker button {
+  cursor: pointer;
+}
+#techPicker header button {
+  font-size: 20px;
+  padding: 4px 10px;
+}
+#techPicker .techFilters {
+  display: grid;
+  grid-template-columns: 2fr 1.25fr 1fr;
+  gap: 8px;
+}
+#techPicker .techScroll {
+  overflow: auto;
+  min-height: 0;
+  padding: 3px;
+}
+#techPicker .techGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 45%), 1fr));
+  gap: 8px;
+}
+#techPicker .techGrid button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  white-space: normal;
+  gap: 6px;
+  padding: 16px 6px;
+  overflow-wrap: anywhere;
+}
+#techPicker img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+#techPicker small,
+#techPicker .techSummary {
+  color: #626976;
+  font-size: 12px;
+}
+#techPicker button:hover,
+#techPicker button:focus-visible {
+  border-color: #e3b200;
+  background: #fff9dc;
+}
+#techPicker .techMore {
+  width: 100%;
+  margin-top: 12px;
+}
+#techPicker [hidden] {
+  display: none;
+}
+#techAdd {
+  width: 100%;
+  border: 1px solid #e4cb68;
+  background: #fff7ce;
+  border-radius: 9px;
+  padding: 8px;
+  margin: 0 0 7px;
+  color: #27251f;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  #techPicker {
+    padding: 12px;
+  }
+  #techPicker .techFilters {
+    grid-template-columns: 1fr 1fr;
+  }
+  #techPicker input {
+    grid-column: span 2;
+  }
+  #techPicker .techSummary label {
+    white-space: nowrap;
+  }
+}
+#techPicker .techGrid strong,
+#techPicker .techGrid small {
+  display: block;
+}

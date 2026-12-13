@@ -129,6 +129,23 @@ def presets():
 
 
 INDEX = presets()
+TECH = {}
+for row in diagrams.technologies().values():
+    uid, t, k = row["id"], row["t"], row["k"]
+    aws = row["type"] != "Brand"
+    TECH[uid] = dict(
+        id=uid,
+        title=t,
+        k=k,
+        role=roles[k],
+        group=row["group"],
+        description=("AWS " if aws else "") + row["type"] + " · " + row["full"],
+        aliases=[row["full"]]
+        + (["AWS " + t, "Amazon " + t] if aws else [])
+        + ([row["parent"] + " " + t] if "parent" in row else []),
+        keywords=row["aliases"].split(),
+        type=row["type"],
+    )
 
 
 def search(query, context="", limit=5):
@@ -166,7 +183,40 @@ def search(query, context="", limit=5):
             s -= 20
         if s > 0:
             results.append(dict(item, score=min(100, s), reason=why))
-    return sorted(results, key=lambda x: (-x["score"], x["title"], x["id"]))[:limit]
+    for item in TECH.values():
+        names = [norm(v) for v in [item["title"], *item["aliases"]]]
+        direct = q in names or (
+            item["type"] != "Brand" and re.sub(r"^(aws|amazon) ", "", q) in names
+        )
+        alias = (
+            q in item["keywords"]
+            and q
+            in ("postgres", "pgsql", "chatgpt", "ddb", "apigw", "k8s", "nlb", "alb")
+            and item["title"] != "ELB"
+        ) or (q == "agentcore" and item["title"] == "Bedrock AgentCore")
+        words = set(" ".join(names + item["keywords"]).split())
+        if not direct and not alias and not terms <= words:
+            continue
+        primary = item["type"] in ("Service", "Brand")
+        if direct or alias:
+            score = 100 if primary or alias or len(terms) > 1 else 97
+        else:
+            score = (70 if primary else 64) + min(4, len(ctx & words))
+        results.append(
+            dict(
+                item, score=score, reason="technology" if direct or alias else "keyword"
+            )
+        )
+    return sorted(
+        results,
+        key=lambda x: (
+            -x["score"],
+            x["id"] in TECH,
+            x.get("type") != "Service",
+            x["title"],
+            x["id"],
+        ),
+    )[:limit]
 
 
 def validate(board):
@@ -216,7 +266,7 @@ def build(graph, mode="standardised"):
     mapping = []
     for i, n in enumerate(nodes, 1):
         diagrams.fields(
-            n, "id label", "x y role preset detail context uncertain shape fill"
+            n, "id label", "x y role preset display detail context uncertain shape fill"
         )
         k = n["id"]
         if not isinstance(k, str) or not k.strip() or len(k) > 100 or k in ids:
@@ -296,7 +346,7 @@ def build(graph, mode="standardised"):
         )
         item = None
         if "preset" in n:
-            item = INDEX.get(n["preset"])
+            item = INDEX.get(n["preset"]) or TECH.get(n["preset"])
             if not item:
                 raise ValueError("Unknown preset")
             k = item["k"]
@@ -344,6 +394,16 @@ def build(graph, mode="standardised"):
             b["d"] = n.get("detail", "")
         else:
             b = dict(id=i, x=x, y=y, t=t, d=n.get("detail", ""), k=k)
+        if item and item["id"] in TECH and units(t) <= 24 and units(b["d"]) <= 26:
+            if blank:
+                b.update(kind="Component", k=k, w=248, h=112)
+            b.update(tech=item["id"], display=n.get("display", "card"))
+        elif "display" in n:
+            raise ValueError(
+                "Logo display requires a technology with a short label and detail"
+            )
+        elif item and item["id"] in TECH:
+            issues.append(f"{key}: technology label or detail too long, kept text only")
         blocks.append(b)
     for j, e in enumerate(edges, len(nodes) + 1):
         a, b = ids[e["source"]], ids[e["target"]]

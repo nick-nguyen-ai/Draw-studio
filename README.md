@@ -21,6 +21,7 @@ SketchPad lets you sketch an idea, map a process or explain how a system works. 
 | What you want to do | Where to start |
 | --- | --- |
 | Brainstorm in a meeting | [Blank canvas](#blank-canvas) or the Team retrospective template |
+| Add AWS and other technology logos | [Technologies](#aws-and-technology-icons) |
 | Map a workflow, AI system or architecture | [Component canvas](#component-canvas) or the Knowledge assistant template |
 | Turn a photo or Excel worksheet into a board | [Import existing material](#import-existing-material) |
 | Reuse a set of blocks | [Personal libraries](#personal-libraries) |
@@ -28,6 +29,20 @@ SketchPad lets you sketch an idea, map a process or explain how a system works. 
 | Present a walkthrough | [Present a board](#present-a-board) |
 | Hand off an editable file or recover work | [Save and share](#save-and-share) |
 | Fix a problem | [Troubleshooting](#troubleshooting) |
+
+### AWS and technology icons
+
+1. On the workspace, choose **Technologies** to start a component board. On an open board, choose **Tools → Technologies**. You can also use **Technologies** above the component search field in either editor.
+2. Search by name or abbreviation. Try `Bedrock AgentCore`, `AWS S3`, `S3 bucket`, `IAM`, `Lambda`, `Postgres` or `OpenAI`. Choose **AWS services** for the product, **AWS resources** for a specific resource, **AWS groups & categories** for symbols, or **Technology brands** for tools such as Anthropic, PostgreSQL and Redis. A group symbol is an icon. Use a frame or swimlane to enclose other nodes.
+3. Choose **Add as**, then select an icon. Choose **Component card** for an editable title and description, **Logo + name** for an architecture overview, or **Logo only** for compact visuals. To try a small example, add API Gateway, Lambda and DynamoDB, connect them in order, then give Lambda the description “Validate request”.
+4. Choose **Tools → Logo display** to restyle selected technology nodes or the entire board. **Text only** keeps your labels. **Generic role** shows the role in place of the product. Undo restores the previous style. These are presentation controls. **The underlying board still contains the technology IDs and text.** Check all labels and exported content before sharing.
+5. Use PNG or SVG to share a picture. SVG embeds the local PNG icons. Editable JSON stores catalogue IDs and needs a compatible release. The browser loads the icon files from the same site as the editor. There is no icon API, CDN, AWS login or cloud account lookup.
+
+The bundled snapshot includes **300 AWS service entries, 468 resources, 15 groups, 26 categories and 188 technology brands**. Entries can include legacy products and variants. Availability in this library does not imply availability in a region, vendor endorsement or approval for internal use.
+
+**With the local MCP server**, ask your coding agent to “Draw API Gateway → Lambda → S3. Use SketchPad technology presets, label the Lambda block Validate request, and show me the preview.” The agent can call `search_components`, inspect the result with `get_component` and use its ID as `preset` in `build_diagram`. For example, use `{"id":"validate","label":"Validate request","preset":"aws-service-awslambda","display":"card"}`. Supported styles are `card`, `label`, `icon`, `hidden` and `generic`. Use labels up to 24 UTF-16 units and details up to 26 for branded nodes. Use a specific preset when the name is ambiguous. Restart your MCP client after updating the checkout.
+
+**Maintainers** can [rebuild the icon catalogue and review sources](tools/technology/README.md). Keep the icon bundle and MCP tools on the same revision.
 
 ### Workspace
 
@@ -417,7 +432,7 @@ If a decision is missing, continue the parts that can be tested locally with syn
 
 Pin a reviewed revision in the destination. Follow Run the branch above, inspect dist and record its digest. Deploy only generated runtime assets. Do not expose repository workflows, tests, temporary files or authoring tools through the application route.
 
-The workspace uses index.html, home.js and studio.css. Both classic-script editors load config.js, system.js, studio.js and extras.js. Blank uses blank.html with canvas.js and canvas.css. Components uses components.html with controls.js and theme.css. The build generates catalog.json and copies the native diagram for each accepted entry. Keep all paths together and use the same release for every asset.
+All three pages also need technology.css, technology.js and the technology/ directory. Preserve the script order and allow local data images for the icons. The workspace uses index.html, home.js and studio.css. Both classic-script editors load config.js, system.js, studio.js and extras.js. Blank uses blank.html with canvas.js and canvas.css. Components uses components.html with controls.js and theme.css. The build generates catalog.json and copies the native diagram for each accepted entry. Keep all paths together and use the same release for every asset.
 
 ## 3. Add SketchPad to an existing page
 

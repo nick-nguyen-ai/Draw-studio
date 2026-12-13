@@ -442,6 +442,18 @@ for (let [k, path] of Object.entries(icons)) {
     (k === "Boards" ? "My boards" : k);
   $("links").append(b);
 }
+const techHome = action("Technologies", () =>
+  Tech.open(
+    ({ tech, display }) =>
+      (location.href = DS.link("component", { tech, display })),
+  ),
+);
+techHome.id = "techHome";
+techHome.insertAdjacentHTML(
+  "afterbegin",
+  '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M8 3h8v5H8zM2 16h7v5H2zM15 16h7v5h-7zM12 8v4M5.5 16v-4h13v4"/></svg>',
+);
+$("links").insertBefore(techHome, $("navLibraries"));
 $("query").oninput = paint;
 onhashchange = navigate;
 onkeydown = (e) => {

@@ -56,7 +56,20 @@ def valid_id(v, component):
     return type(v) is str and re.fullmatch("[a-z0-9]{1,24}", v)
 
 
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def technologies():
+    path = Path(__file__).resolve().parents[1] / "technology/catalog.js"
+    if not path.exists():
+        path = Path("technology/catalog.js")
+    rows = json.loads(path.read_text("utf8").removeprefix("const technologyEntries = ").removesuffix(";\n"))
+    return {r["id"]: r for r in rows}
+
 def card(o):
+    if "tech" in o or "display" in o:
+        require(isinstance(o.get("tech"), str) and o["tech"] in technologies(), "unknown technology")
+        require(o.get("display") in ("card","label","icon","hidden","generic"), "unknown logo style")
     require(type(o["k"]) is int and 0 <= o["k"] < 16, "unknown component role")
     text(o["t"], 24)
     text(o["d"], 26, True)
@@ -67,7 +80,7 @@ def blank(o):
     require(k in KINDS, "unknown shape")
     wire = k in ("Line", "Arrow")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" a b elbow" if wire else ""))
+           "group lock dash" + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
     for field in ("w", "h", "angle", "size", "width", "opacity"):
         require(number(o[field]), f"invalid {field}")
     require(wire or min(o["w"], o["h"]) > 0, "non-positive size")
@@ -120,7 +133,7 @@ def validate(doc):
                 continue
             require(number(o.get("x")) and number(o.get("y")), "invalid position")
             if component:
-                fields(o, "id x y k t d")
+                fields(o, "id x y k t d", "tech display")
                 card(o)
             else:
                 blank(o)

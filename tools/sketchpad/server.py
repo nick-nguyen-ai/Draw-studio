@@ -5,23 +5,34 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from core import CAT, INDEX, ROOT, build, convert, relations, roles, search, validate
+from core import (
+    CAT,
+    INDEX,
+    TECH,
+    ROOT,
+    build,
+    convert,
+    relations,
+    roles,
+    search,
+    validate,
+)
 
 app = FastMCP("SketchPad")
 
 
 @app.tool()
 def search_components(query: str, context: str = "", limit: int = 5) -> list[dict]:
-    """Rank presets by title, alias and context. Scores are heuristic, not probabilities."""
+    """Rank AWS services, resources, technology brands and presets by title, alias and context. Scores are heuristic, not probabilities."""
     return search(query, context, limit)
 
 
 @app.tool()
 def get_component(id: str) -> dict[str, Any]:
     """Look up a stable preset ID from search_components."""
-    if id not in INDEX:
+    if id not in INDEX and id not in TECH:
         raise ValueError("Unknown preset")
-    return INDEX[id]
+    return INDEX.get(id) or TECH[id]
 
 
 @app.tool()
@@ -47,7 +58,7 @@ def get_design_rules() -> dict[str, Any]:
 
 @app.tool()
 def get_schema() -> dict[str, Any]:
-    """Example intermediate input. Optional fields include role, preset, detail, x, y, shape, fill and uncertain."""
+    """Example intermediate input. Optional fields include role, preset, display (technology only: card, label, icon, hidden, generic), detail, x, y, shape, fill and uncertain."""
     return dict(
         nodes=[
             dict(id="a", label="Portal", role="Surface", x=0, y=0),
