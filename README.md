@@ -1,10 +1,324 @@
 # SketchPad 2
 
-See the [local import and MCP guide](tools/sketchpad/README.md) for screenshot drafts, spreadsheet edges and agent-assisted reconstruction.
+[Open SketchPad](https://nick-nguyen-ai.github.io/Draw-studio/) · [User manual](#user-manual) · [Install skills and MCP](#install-skills-and-mcp) · [Internal adoption guide](#internal-adoption-guide) · [Contribute a template](CONTRIBUTING.md)
 
-A browser workspace for sketching, reusing diagrams and presenting a workflow. Start from a blank board, a component board or a template. See the [20-feature walkthrough](TESTING.md) and [contribution guide](CONTRIBUTING.md).
+SketchPad lets you sketch an idea, map a process or explain how a system works. **The web editor needs no installation.** The optional local tools help a coding assistant turn existing material into editable boards.
 
-**Keep the public demo synthetic.** Use an approved internal host and repository for internal work. No backend, remote fonts, analytics, AI endpoint or runtime package installation is required.
+**Use fictional examples on the public site.** Keep internal diagrams, screenshots, customer information and project names in approved environments. Your browser saves drafts locally when enabled. Anyone opening the same website gets their own workspace.
+
+## Your first board
+
+1. Open **Templates**, search for **Exception handoff**, select the preview and choose **Use a copy**. The arrow on a card opens a copy directly.
+2. Select **Reviewer**. Under **Properties**, change the title to **Operations team**. Follow the **No** branch from **Complete?** to check where the case goes.
+3. Open **Tools → Rename** and enter **Exception review**. Check for **Saved locally**. If the editor says **Session only** or **Unsaved**, make a backup before leaving.
+4. Choose **Tools → Board backup** for a file you can edit later. Use **PNG** for a slide or email.
+5. Choose **Tools → Workspace → My boards** and reopen your copy. The original template is still available for your next workshop.
+
+**Finding a command** — Select **Tools** in either editor or press **Ctrl + K** on Windows and **Cmd + K** on Mac. Type part of a command, then press Enter. In an embedded installation, some commands may be disabled by the host.
+
+## User manual
+
+| What you want to do | Where to start |
+| --- | --- |
+| Brainstorm in a meeting | [Blank canvas](#blank-canvas) or the Team retrospective template |
+| Map a workflow, AI system or architecture | [Component canvas](#component-canvas) or the Knowledge assistant template |
+| Turn a photo or Excel worksheet into a board | [Import existing material](#import-existing-material) |
+| Reuse a set of blocks | [Personal libraries](#personal-libraries) |
+| Work on a large diagram | [Organise and check a board](#organise-and-check-a-board) |
+| Present a walkthrough | [Present a board](#present-a-board) |
+| Hand off an editable file or recover work | [Save and share](#save-and-share) |
+| Fix a problem | [Troubleshooting](#troubleshooting) |
+
+### Workspace
+
+- **Templates** contains curated examples. Press **/** to search, choose a category to narrow the list and star a card to keep it in **Favourites**. The card preview is a simplified layout. Open a copy to inspect the full diagram.
+- **Community** contains examples from contributors and teams. **Copy template link** sends people to the starter. It never includes edits made in your local copy.
+- **My boards** lists local drafts in the current browser. Select a card to open, duplicate, download or delete it. **Duplicate** is useful for current and proposed versions. It copies the board and presentation views. Checkpoint history and child pages stay separate. Deleting a board also removes its checkpoints.
+- **New board** offers two editors. Pick the one that fits the task. Workspace **Import** detects the editor for a native board. Switching editors does not convert the open diagram.
+
+### Blank canvas
+
+Choose **Blank canvas** for notes, drawings, decision trees and diagrams where position matters. **Clean** and **Sketch** change the visual style of the same board.
+
+1. Choose a shape, then click to place it or drag to size it. Hold Shift for a square or circle. Double-click to edit its text. Drag the handles to resize or rotate. Use **Components** to mix preset blocks with ordinary shapes.
+2. Drag an arrow from inside one shape to another. Move the destination to check the attachment. Select the arrow and use **Edit text** for a label such as *Yes*. Use **Elbow** for right-angle routing.
+3. Drag over empty space or Shift-click to select multiple objects. Use **Group**, centre alignment or distribution controls. Distribution needs at least three objects. Use **Lock** to keep a background in place.
+4. Use **Tools → Add swimlanes** and enter `Intake, Review, Decision`. The lane shapes start locked. Open **Layers** to locate, unlock or reorder them. Blocks placed over a lane move independently.
+5. To match styles, select one shape and choose **Tools → Copy style**. Select the targets and choose **Paste style**. Locked shapes and role-based components keep their existing styling.
+6. Use the grid and snap controls for alignment. With snap enabled, drag a shape near another centre to see a guide. Hold Alt to suppress the centre guide.
+
+**Workshop recipe** — Start with **Team retrospective**. Give each participant a turn while one facilitator shares the screen and enters notes. Group repeated ideas, duplicate the board, and use the copy to agree on actions. SketchPad has no live multi-user editing.
+
+### Component canvas
+
+Use **Component canvas** for consistent role-based blocks and typed connections. The built-in catalogue contains 251 presets across 16 roles.
+
+1. Search **Components** or choose a category. Drag a preset onto the board or tap to add it. On narrow screens, use **Add** to show the palette.
+2. Select a block to edit its title, description and role. For reusable examples, keep titles within 24 characters, details within 26 and connector labels within 18. The contribution checker counts UTF-16 units.
+3. Select **Connect**, then choose the source and destination in that order. Select the line to edit the label and connection type. For example, use *Request* for a call, *Response* for its result and *Owned by* for responsibility.
+4. Use **Play** to illustrate motion, then **Pause**. Active flows run together. Playback does not simulate timing, decisions or execution order.
+5. **View original** shows the baseline loaded for this editing session. Use **Back to draft** to continue. **Reset** restores that baseline. Reopening a saved board establishes a new baseline, so keep checkpoints for earlier versions.
+
+**Create a block once** — Open **Create component** or **Design system**, choose the role, enter a name and description, inspect the preview and select **Add to canvas**. **Design JSON** exports a single block. **Download design system** exports the visual specification for developers. Use a library for blocks you want in the palette every day.
+
+### Personal libraries
+
+Open **Libraries → + Create**. Name the library *Case handling* and paste one preset per line. The fields are role number, title and optional description. The dialog lists the role numbers.
+
+```text
+6 | Review team | Assess requests
+8 | Quality check | Verify totals
+1 | Manual review | Resolve exceptions
+```
+
+Choose **Save library**. Open the library and select a preset to start a new component board, or search for it in either editor. Reopen an already-loaded editor if the new presets do not appear. **Edit library** changes your local collection. Existing boards retain their labels.
+
+To reuse a library on a different computer, choose **Export library**, transfer the file through an approved channel and choose **Import** in the destination workspace. Review the entries, give the library a unique name and save it.
+
+### Organise and check a board
+
+| Tool | Best use and limits |
+| --- | --- |
+| **Checkpoints** | Save a named snapshot before a major edit. Up to eight are kept locally per board. Restoring a checkpoint can replace presentation views. Undo covers diagram edits. |
+| **Find & replace** | Search exact, case-sensitive text in labels and descriptions. Select a match to locate it. Check the matches before **Replace all**. |
+| **Auto layout** | Arrange up to 500 blocks. Start with a duplicate. Use ungrouped shapes with attached connectors and no freehand ink. Check loops and overlaps afterwards. |
+| **Show minimap** | Click an area of the map to centre the editor there. Use **Fit** to recover the overview. |
+| **Linked pages** | Create a blank or component child page for detail. Use Linked pages again to return to its parent. Each page is an independent board. Back up every page separately. |
+| **Diagram checks** | Look for missing or repeated labels, disconnected blocks, long labels and loose lines. Manually trace every decision branch and check arrow direction. |
+
+### Present a board
+
+1. Finish arranging the board first. **Tools → Presentation** automatically starts the sequence with an overview.
+2. Close the dialog, pan and zoom to the first detail, then choose **Presentation → Add current view**. Name the slide. Repeat for each area. Try *Intake*, *Exception path* and *Final decision*.
+3. Move slides up, remove unwanted views or add **Notes**. The slides show live board content. Moving objects later can move them outside a saved view.
+4. Choose **Present**. Use the left and right arrows to navigate and Esc to exit. Notes appear on the shared screen when opened and are included in board backups.
+5. Choose **Print all slides / PDF** for the whole deck and select the browser’s PDF destination. **Print / PDF** in presentation mode prints the current view.
+
+### Save and share
+
+| What the recipient needs | Choose | What travels |
+| --- | --- | --- |
+| A board to continue presenting | **Tools → Board backup** | One board with its title, views and notes. Excludes linked boards, libraries and checkpoint history. |
+| A diagram to edit or contribute | **Tools → Save JSON** | Native shapes, components, positions and connections. No presentation views. |
+| A picture for a document | **Export → PNG** on Blank or **PNG** on Component | A raster image. Keep JSON as well. |
+| A scalable graphic | **Tools → Save SVG** | Vector artwork for compatible viewers. |
+| A printable overview | **Tools → Print / PDF** | Use the browser print dialog. |
+| A documentation snippet | **Tools → Code & handoff → Mermaid** or **Markdown** | A simplified flowchart, optionally inside Markdown. |
+| The same starting point | **Copy template link** in the gallery preview | A fresh copy of the template. |
+
+**To continue on another device**, download a backup and choose **Import** in the other workspace. A local board URL contains an identifier. The board itself stays in the original browser profile. Another browser, another site address or cleared site data may leave **My boards** empty. Avoid editing the same board in two tabs. A stale tab can save a separate copy.
+
+### Import existing material
+
+**Native files** — Use **Import** on the workspace for SketchPad JSON, board backups or library exports. A board import creates a separate copy. For a quick test, [download this example JSON](https://raw.githubusercontent.com/nick-nguyen-ai/Draw-studio/main/tools/sketchpad/examples/demo/diagram.json) and follow the four arrows from *Portal*.
+
+**Mermaid** — Open either canvas, choose **Tools → Code & handoff → Mermaid**, replace the contents with the following text, then select **Preview → Open as new**.
+
+```text
+flowchart LR
+A[Request] --> B[Review]
+B -->|Complete| C[Finish]
+B -->|Missing details| D[Ask for information]
+D --> B
+```
+
+Use one connection per line, simple IDs and square labels. The browser supports a flowchart subset. Expect a new layout. Colours, exact positions, freehand marks, component roles and loose lines can be lost. Keep the original JSON. The **JSON** tab also lets you preview edited native data and open it as a new board.
+
+**Screenshots and spreadsheets** — Convert these locally first using the [optional setup below](#install-skills-and-mcp). Import the resulting `diagram.json`. The browser’s Import button does not accept raw images, PDFs or workbooks.
+
+- **Images** — Use a real PNG or JPEG. Crop away video controls and unrelated content. OCR proposes English labels and some simple straight arrows. Handwriting, crossings and branching paths need visual review. For a whiteboard, ask an approved vision-capable assistant to check the image and trace the arrowheads.
+- **Excel or CSV** — Use the first worksheet with columns `source,target,label,relation`. Only source and target are required. Use values, one connection per row, and distinct names for distinct nodes. Embedded charts and formulas are unsupported. [Example CSV](tools/sketchpad/examples/rows.csv).
+- **Corrections** — Compare the input with the rendered board. Check decisions, parallel paths, joins and endpoints. Edit the board directly or correct `source_graph.json` when available and convert into a fresh folder. Keep the review report alongside the source.
+
+**AI prompt** — Choose **Tools → AI prompt** to prepare text containing the board for an approved assistant. Read it before sharing. The editor does not call an AI service. Ask for native JSON, inspect the proposed changes in **Code & handoff → JSON** and open a new copy.
+
+### Keyboard shortcuts
+
+Use Ctrl on Windows or Cmd on macOS. Click the canvas first so a text field does not receive the keystrokes.
+
+| Where | Shortcut | Action |
+| --- | --- | --- |
+| Workspace | `/` | Search the current collection |
+| Either editor | Ctrl/Cmd + K | Search Tools |
+| Either editor | Ctrl/Cmd + Z or Shift + Ctrl/Cmd + Z | Undo or redo |
+| Blank | V, H, F | Select, hand or fit |
+| Blank | R, O, E, D, T, G | Rectangle, rounded rectangle, ellipse, diamond, triangle or hexagon |
+| Blank | A, L, P, X, N | Arrow, line, pen, text or note |
+| Blank | Space + drag, mouse wheel | Pan or zoom |
+| Blank | Enter, Esc, Delete | Edit text, cancel or delete |
+| Blank | Arrow keys, Shift + arrow keys | Move by one or ten units |
+| Blank | Ctrl/Cmd + A, D, G or Shift + G | Select all, duplicate, group or ungroup |
+| Blank | Ctrl/Cmd + S | Download editable JSON when downloads are enabled |
+| Presentation | Left, Right, Esc | Previous, next or exit |
+
+## Install skills and MCP
+
+Choose the smallest setup that fits your work. **No database, SQL server, API key or hosted MCP service is required.** The local server communicates over standard input and output. Your coding assistant may still use a remote model, so check the approved data boundary before supplying any source.
+
+| Goal | What to install |
+| --- | --- |
+| Draw, present, export or open an existing JSON file | Browser only |
+| Convert simple Mermaid, CSV or intermediate graph JSON yourself | A reviewed checkout and Python 3.12. The command-line converter uses the standard library for these formats. |
+| Ask a coding assistant to reconstruct a diagram | `sketchpad-import` plus a trusted local checkout. The skill can use the CLI when MCP is unavailable. |
+| Search components, generate and validate boards through an agent | Add the local `sketchpad` MCP server |
+| Prepare or submit a reusable example | `sketchpad-contribute`, Git, Python and authenticated GitHub CLI or an approved equivalent |
+| Read Excel or recognise image text locally | Install the Python dependencies below. Image OCR also requires the Tesseract executable with English and orientation data. |
+
+### 1. Get a reviewed copy
+
+Install Git and Python 3.12 using your approved software source. Install the client you intend to use, either Claude Code or Codex. For personal use, run the following once from the parent directory where you want the checkout. For work, substitute your approved internal repository. If you already have a reviewed checkout, open its root instead.
+
+```sh
+git clone https://github.com/nick-nguyen-ai/Draw-studio.git SketchPad
+cd SketchPad
+```
+
+Keep the checkout at a stable location. Run the remaining commands from the directory containing `README.md`, `skills` and `tools`. Use one OS section and keep the same terminal open through registration. The scripts below copy both skill folders. To install just one, remove the other name from the list. Existing copies are left untouched.
+
+### 2A. Windows PowerShell
+
+Choose the skill directory for your client. To install in both clients, repeat the copy block with the other destination.
+
+```powershell
+$env:SKETCHPAD_HOME = (Get-Location).Path
+$skillRoot = Join-Path $HOME ".agents\skills"   # Codex
+# For Claude Code use this assignment instead
+# $skillRoot = Join-Path $HOME ".claude\skills"
+New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
+foreach ($name in @("sketchpad-import", "sketchpad-contribute")) {
+    $dest = Join-Path $skillRoot $name
+    if (Test-Path -LiteralPath $dest) {
+        Write-Warning "Already installed, skipped $dest"
+        continue
+    }
+    Copy-Item -LiteralPath (Join-Path $env:SKETCHPAD_HOME "skills\$name") -Destination $dest -Recurse -ErrorAction Stop
+    Get-Item -LiteralPath (Join-Path $dest "SKILL.md")
+}
+```
+
+For MCP and full file conversion, create an isolated Python environment outside the checkout.
+
+```powershell
+py -3.12 -m venv ..\sketchpad-env
+$python = (Resolve-Path ..\sketchpad-env\Scripts\python.exe).Path
+$server = (Resolve-Path tools\sketchpad\server.py).Path
+& $python -m pip install -r tools\sketchpad\requirements.txt
+& $python tools\sketchpad\test_stdio.py
+```
+
+### 2B. macOS or Linux
+
+Use a Bash or Zsh terminal. Choose the destination for your client.
+
+```sh
+export SKETCHPAD_HOME="$PWD"
+skillRoot="$HOME/.agents/skills"   # Codex
+# For Claude Code use this assignment instead
+# skillRoot="$HOME/.claude/skills"
+mkdir -p "$skillRoot"
+for name in sketchpad-import sketchpad-contribute; do
+  if [ -e "$skillRoot/$name" ]; then
+    echo "Already installed, skipped $name"
+    continue
+  fi
+  cp -R "$SKETCHPAD_HOME/skills/$name" "$skillRoot/"
+  ls "$skillRoot/$name/SKILL.md"
+done
+```
+
+For MCP and full file conversion, run the following.
+
+```sh
+python3.12 -m venv ../sketchpad-env
+python="$(cd ../sketchpad-env/bin && pwd)/python"
+server="$SKETCHPAD_HOME/tools/sketchpad/server.py"
+"$python" -m pip install -r tools/sketchpad/requirements.txt
+"$python" tools/sketchpad/test_stdio.py
+```
+
+**Expected result on either OS** — The final line should say `MCP handshake, all 10 tools and invalid input passed`. This starts a real test client and server, then stops them. It verifies the local process independently of client configuration. If it fails, fix that before registering.
+
+### 3. Register the server with your client
+
+Use the matching block below in the same terminal. The variables work in both PowerShell and Bash/Zsh. First inspect existing entries with `codex mcp list` or `claude mcp list`. If the name already exists, check its path before changing anything.
+
+**Codex**
+
+```sh
+codex mcp add sketchpad -- "$python" "$server"
+codex mcp get sketchpad
+```
+
+**Claude Code**
+
+```sh
+claude mcp add --transport stdio --scope user sketchpad -- "$python" "$server"
+claude mcp get sketchpad
+```
+
+These examples use personal installation paths for access across projects. If client settings are managed, use the approved configuration route. See [JSON and TOML configuration examples](tools/sketchpad/README.md#local-agent-setup). Start a fresh client session after installation. The client launches the process when needed. Running `server.py` manually can appear idle because it waits for protocol messages.
+
+The copied skills and registered absolute paths persist. The shell variables only last for this terminal session. For CLI fallback in another session, set `SKETCHPAD_HOME` to the checkout root again or tell the agent its absolute path. To use Excel, the environment above includes openpyxl. For OCR, install Tesseract separately and check `tesseract --list-langs` for `eng` and `osd`. Node.js is needed for catalogue regeneration and additional tests, not routine MCP calls.
+
+### 4. Verify the agent and open a result
+
+First ask your client to exercise the actual server. Check that the tool calls appear in the session.
+
+> Use the sketchpad MCP server. Call search_components for “vector database”, then get_component for the first result. Tell me the title and role. If the server is unavailable, report that and stop.
+
+Expect **Vector index** with the **Store** role. Next invoke the import skill. Use `$sketchpad-import` in Codex or `/sketchpad-import` in Claude Code, followed by this request.
+
+> Recreate Portal → AI agent → Manual review as a standardised SketchPad board. Use build_diagram, validate_diagram and render_preview. Save diagram.json, report.json and preview.svg in a fresh local folder. Tell me which tools ran and which assumptions need review. Keep everything local.
+
+Import **diagram.json** into SketchPad. Expect three editable blocks and two arrows. Move the middle block and check that both arrows follow. Review the report for fallback choices. The preview is a simplified drawing. The editor shows the final role artwork.
+
+**Independent check without an agent** — Run one command below from the checkout root, using a new output folder each time. With only Python installed, use `py -3.12` or `python3.12` in place of the configured interpreter.
+
+```powershell
+& $python tools/sketchpad/cli.py tools/sketchpad/examples/flow.mmd ../sketchpad-example
+```
+
+```sh
+"$python" tools/sketchpad/cli.py tools/sketchpad/examples/flow.mmd ../sketchpad-example
+```
+
+This example produces five blocks and four links. Replace the input with a selected PNG, JPEG, CSV or XLSX to convert your own file. Choose `--mode faithful` for supplied positions, `--mode standardised` for library roles or `--mode optimised` for a new layout. Faithful mode requires coordinates. The [local guide](tools/sketchpad/README.md) explains format limits and how to correct the intermediate graph.
+
+### 5. Contribute a reusable template
+
+In the editor, choose **Tools → Contribute a template**. Supply a title, summary, category, collection, owner ID and template ID. Download both `meta.json` and `diagram.json`. The dialog displays their folder path. **Copy PR instructions** prepares text for a coding assistant. This action does not upload anything.
+
+Alternatively, give the contribution skill the native JSON and an explicit approved destination. For the CLI route, verify Git and GitHub CLI access with `git --version` and `gh auth status`. Supply the destination in the request or set `SKETCHPAD_REPO` to the approved `OWNER/REPO` or `HOST/OWNER/REPO`. This is separate from the local checkout path.
+
+Use `$sketchpad-contribute` in Codex or `/sketchpad-contribute` in Claude Code.
+
+> Prepare a reusable workflow from my selected diagram.json for the repository I specify. Check the destination and visibility. Show the two proposed files and validation results. Stop before pushing or opening a PR.
+
+Check the audience, content, labels, arrows and any hidden details. Authorise the PR separately when ready. Keep screenshots, reports and backups out of the template folder. See [contribution rules](CONTRIBUTING.md) for review and publication. A merged entry appears once the published catalogue is refreshed.
+
+### Maintenance and troubleshooting
+
+- **Updating tools** — Review changes in your checkout before updating it. Reinstall the requirements if they changed and rerun the handshake. The skills are copies. Compare each installed folder with the new version and back up local changes before replacing it. Re-register MCP if either absolute path changed.
+- **Removing tools** — Remove the SketchPad entry with `codex mcp remove sketchpad` or `claude mcp remove sketchpad --scope user`. Move the two installed skill folders out of the client's skills directory. Leave unrelated settings and board files intact.
+- **Client references** — [Codex skills](https://developers.openai.com/codex/skills/), [Codex MCP](https://developers.openai.com/codex/mcp/), [Claude Code skills](https://code.claude.com/docs/en/skills) and [Claude Code MCP](https://code.claude.com/docs/en/mcp).
+
+### Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| A board is missing | Return to the same browser profile and site address. Check **My boards** for duplicates. Import a saved backup if needed. |
+| Saving fails | Export a backup immediately. Verify it opens before clearing any storage. Check browser restrictions or available space. |
+| A colleague cannot open my board link | Send an approved backup or JSON file. Use a template link only for a shared starting point. |
+| An arrow disappears from Mermaid | Attach both ends to shapes. Export the native board to preserve artwork and loose lines. |
+| No templates appear in a self-hosted copy | Serve the built directory over HTTP and verify the catalogue and diagram files were deployed together. |
+| The skill is missing | Verify the exact path ends in `skills/<skill-name>/SKILL.md`, with no duplicate folder level. Restart the client and check managed settings. |
+| MCP is listed but calls fail | Run the handshake with the same interpreter. Check absolute paths and client permissions. Registration alone does not prove the server runs. |
+| OCR fails or returns nonsense | Check the actual image format, Tesseract language files and resolution. Ask for a visual transcription when handwriting or connectors are unclear. |
+| A new template is missing | Confirm the correct branch, collection and published catalogue. Review [release control](#release-control). |
+
+## For maintainers
+
+[Browser walkthrough](TESTING.md) · [Import and MCP reference](tools/sketchpad/README.md) · [Integration example](#3-add-sketchpad-to-an-existing-page) · [Component design rules](#design-guide-for-project-components)
 
 ## Run the branch
 
