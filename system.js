@@ -29,6 +29,11 @@ const groups={
 'AI guardrails':['8 Input guard','8 Prompt injection check','8 Sensitive data filter','8 Redaction','8 Tool allowlist','8 Policy evaluator','8 Grounding check','8 Output guard','8 Safety classifier','8 Data loss prevention','8 Cost limit','8 Stop condition','1 Safe fallback','1 Human escalation','13 Risk threshold'],
 'Evaluation & monitoring':['3 Golden dataset','10 Evaluation suite','10 Regression test','10 Scenario replay','10 Offline evaluation','11 Online evaluation','11 Human feedback','11 Quality metric','11 Drift monitor','11 Latency','11 Token usage','11 Cost monitor','11 Trace','11 Span','11 Logs','11 Metrics','11 Alert','11 Service objective','1 Incident response','3 Runbook','10 Recovery test'],
 'Workshop':['7 Sticky note','7 Question','7 Assumption','7 Risk','7 Dependency','7 Decision','7 Action item','7 Scope boundary','7 Parking lot','7 Opportunity','7 Open issue','7 Milestone','7 Proposed change']};
+function findPresets(term,group){
+ return catalog.filter(o=>term
+  ? [o.k===14?'LLM':'',o.k===5?'database':'',o.t,o.group,families[o.k],o.d].join(' ').toLowerCase().includes(term)
+  : o.group===group);
+}
 const catalog=Object.entries(groups).flatMap(([group,items])=>items.map(s=>{let i=s.indexOf(' ');return {group,k:+s.slice(0,i),t:s.slice(i+1),d:''}}))
 const connectors=[['Request','',true],['Response','6 4',true],['Event','2 5',true],['Data transfer','10 4',true],['Approval','5 3 1 3',true],['Exception','8 3 2 3',true],['Observes','2 4',false],['Depends on','6 6',false],['Deployed to','12 4 2 4',false],['Owned by','1 5',false]];
 function short(s,n){return s.length>n?s.slice(0,n-1)+'…':s}

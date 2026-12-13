@@ -79,8 +79,13 @@ def blank(o):
     k = o.get("kind")
     require(k in KINDS, "unknown shape")
     wire = k in ("Line", "Arrow")
+    movable = k in ("Rectangle", "Rounded", "Ellipse", "Diamond", "Triangle", "Hexagon", "Note")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+           "group lock dash" + (" labelPos" if movable else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+    if "labelPos" in o:
+        pos = o["labelPos"]
+        require(type(pos) is list and len(pos) == 2 and all(number(v) and abs(v) <= 0.5 for v in pos),
+                "invalid shape label position")
     for field in ("w", "h", "angle", "size", "width", "opacity"):
         require(number(o[field]), f"invalid {field}")
     require(wire or min(o["w"], o["h"]) > 0, "non-positive size")
@@ -236,10 +241,12 @@ def test():
         text(label,24)
     validate(base)
     validate(board)
+    validate(dict(board, nodes=[dict(shape, t="Title", labelPos=[0.25,-0.4])]))
     invalid = [dict(base, nodes=[node, node]), dict(base, edges=[dict(id=2,a=1,b=3,t="")]),
                dict(base, nodes=[]), dict(base, nodes=[dict(node,k=16)]),
                dict(base, nodes=[dict(node,t="x"*25)])]
-    for bad in [dict(ink="red"), dict(kind="Arrow",a="bad"), dict(w=0), dict(t="<svg>"),
+    for bad in [dict(labelPos=[1,0]), dict(labelPos=[True,0]), dict(labelPos=[]),
+                dict(kind="Text", labelPos=[0,0]), dict(ink="red"), dict(kind="Arrow",a="bad"), dict(w=0), dict(t="<svg>"),
                 dict(x=float("inf")), dict(html="x"), dict(font="custom"), dict(points=[[0,1]])]:
         invalid.append(dict(board, nodes=[dict(shape, **bad)]))
     for i, doc in enumerate(invalid):
@@ -248,7 +255,7 @@ def test():
         except ValueError:
             continue
         raise ValueError(f"negative test {i} failed")
-    print(f"Passed 2 valid and {len(invalid)} invalid document tests")
+    print(f"Passed 3 valid and {len(invalid)} invalid document tests")
 
 
 if __name__ == "__main__":

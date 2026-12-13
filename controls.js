@@ -1,7 +1,7 @@
 function fillTiles(){
 let term=$('search').value.trim().toLowerCase(),group=$('category').value;
 $('tiles').replaceChildren();
-let list=catalog.filter(o=>term?[o.k===14?'LLM':'',o.k===5?'database':'',o.t,o.group,families[o.k]].join(' ').toLowerCase().includes(term):o.group===group);
+let list=findPresets(term,group);
 $('count').textContent=term?list.length+' matches across all groups':list.length+' of '+catalog.length+' presets';
 for(let item of list)tile(item)
 }

@@ -1,0 +1,180 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: await (
+      await import("@sparticuz/chromium")
+    ).default.executablePath(),
+    args: ["--no-sandbox"],
+  });
+  try {
+    const ctx = await browser.newContext({
+        viewport: { width: 1360, height: 800 },
+      }),
+      p = await ctx.newPage(),
+      errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e.message);
+      console.error(e.message.slice(0, 120));
+    });
+    p.setDefaultTimeout(5000);
+    await p.goto("http://127.0.0.1:8123/blank.html?new=1");
+    await p.waitForFunction(() => !document.body.inert);
+    const drag = async (x, y, u, v) => {
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(u, v, { steps: 6 });
+      await p.mouse.up();
+    };
+    const rect = async (...coords) => {
+      await p.click("[aria-label=Rectangle]");
+      await drag(...coords);
+    };
+    const nodes = () => p.evaluate(() => doc.nodes);
+    await rect(340, 170, 990, 650);
+    await p.keyboard.press("Enter");
+    await p.fill("#editor textarea", "Parent");
+    await p.keyboard.press("Enter");
+    await drag(665, 410, 450, 210);
+    let parent = (await nodes())[0];
+    assert.ok(parent.labelPos[0] < -0.25 && parent.labelPos[1] < -0.3);
+    await p.click("#undo");
+    assert.equal((await nodes())[0].labelPos, undefined);
+    await p.click("#redo");
+    await rect(460, 290, 820, 550);
+    await rect(530, 350, 700, 470);
+    await p.click('[aria-label="Box Select"]');
+    await drag(870, 580, 420, 258);
+    assert.deepEqual(
+      await p.evaluate(() => chosen().map((n) => n.w)),
+      [360, 170],
+    );
+    await drag(600, 410, 635, 430);
+    let moved = await nodes();
+    assert.deepEqual(
+      moved.map((n) => [n.x, n.y]),
+      [
+        [-15, 10],
+        [-5, 40],
+        [-30, 30],
+      ],
+    );
+    await p.keyboard.press("Control+g");
+    await p.keyboard.press("Escape");
+    await drag(640, 410, 660, 430);
+    assert.deepEqual(
+      (await nodes()).map((n) => n.x),
+      [-15, 15, -10],
+    );
+    await p.keyboard.press("m");
+    await drag(300, 150, 1040, 682);
+    assert.equal(await p.evaluate(() => selected.length), 3);
+    await drag(435, 207, 455, 227);
+    assert.deepEqual(
+      (await nodes()).map((n) => n.x),
+      [5, 35, 10],
+    );
+    await p.keyboard.press("Escape");
+    await p.mouse.click(385, 295);
+    await p.getByRole("button", { name: "Select with contents" }).click();
+    assert.equal(await p.evaluate(() => selected.length), 3);
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("/");
+    await p.keyboard.type("database");
+    assert.ok((await p.locator("#tiles button").count()) > 0);
+    await p.screenshot({ path: "/tmp/blankedit.png" });
+    await p.keyboard.press("Enter");
+    assert.equal((await nodes()).at(-1).kind, "Component");
+    await p.reload();
+    await p.waitForFunction(() => !document.body.inert);
+    assert.deepEqual((await nodes())[0].labelPos, parent.labelPos);
+    await p.mouse.click(400, 325);
+    await p.getByRole("button", { name: "Centre label" }).click();
+    assert.ok(!("labelPos" in (await nodes())[0]));
+    const center = await p.locator("#paper [data-label]").first().boundingBox();
+    await drag(
+      center.x + center.width / 2,
+      center.y + center.height / 2,
+      414,
+      204,
+    );
+    assert.ok((await nodes())[0].labelPos[0] < -0.3);
+    await p.evaluate(() => {
+      for (const kind of [
+        "Rectangle",
+        "Rounded",
+        "Note",
+        "Ellipse",
+        "Triangle",
+        "Hexagon",
+        "Diamond",
+      ]) {
+        const node = make(kind, 0, 0, 240, 150, "Heading");
+        for (const [x, y] of [
+          [250, 200],
+          [-150, 120],
+          [100, -100],
+          [-50, -140],
+          [0, 0],
+        ]) {
+          let { x: u, y: v, scale: s } = placeLabel(node, 76, 28, x, y);
+          for (let xx of [u - 38 * s, u + 38 * s])
+            for (let yy of [v - 14 * s, v + 14 * s]) {
+              let a = Math.abs(xx / 120),
+                b = Math.abs(yy / 75);
+              if (
+                a > 1.00001 ||
+                b > 1.00001 ||
+                (kind === "Ellipse" && a * a + b * b > 1.00001) ||
+                (kind === "Diamond" && a + b > 1.00001) ||
+                (kind === "Triangle" && 2 * a > 1.00001 + yy / 75) ||
+                (kind === "Hexagon" && a + b / 2 > 1.00001)
+              )
+                throw Error(kind);
+            }
+        }
+      }
+      for (const labelPos of [[0, 1], [], [0, null]]) {
+        let failed = false;
+        try {
+          DS.validate(
+            { ...doc, nodes: [{ ...doc.nodes[0], labelPos }] },
+            "blank",
+          );
+        } catch {
+          failed = true;
+        }
+        if (!failed) throw Error("Invalid label accepted");
+      }
+    });
+    await p.keyboard.press("Escape");
+    const downloading = p.waitForEvent("download");
+    await p.click("#export");
+    await p.click('[data-format="svg"]');
+    const svg = require("node:fs").readFileSync(
+      await (await downloading).path(),
+      "utf8",
+    );
+    assert.ok(svg.includes('data-label="true"') && svg.includes("Parent"));
+    await p.evaluate(() => {
+      const rotated = make("Ellipse", cx, cy, 260, 150, "Rotated");
+      rotated.angle = 90;
+      insert(rotated);
+    });
+    await drag(680, 400, 680, 446);
+    const rotated = (await nodes()).at(-1);
+    assert.ok(rotated.labelPos[0] > 0 && Math.abs(rotated.labelPos[1]) < 0.01);
+    await p.keyboard.press("Escape");
+    await p.setViewportSize({ width: 390, height: 800 });
+    await p.click("#library");
+    await p.fill("#search", "LLM");
+    await p.locator("#tiles button").first().click();
+    assert.equal((await nodes()).length, 6);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Blank canvas nested selection, grouping, labels, persistence and search passed",
+    );
+  } finally {
+    await browser.close();
+  }
+})();

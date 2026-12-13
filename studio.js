@@ -70,6 +70,22 @@ const DS = (() => {
         targets.add(n.id);
         continue;
       }
+      if (
+        "labelPos" in n &&
+        (![
+          "Rectangle",
+          "Rounded",
+          "Ellipse",
+          "Diamond",
+          "Triangle",
+          "Hexagon",
+          "Note",
+        ].includes(n.kind) ||
+          !Array.isArray(n.labelPos) ||
+          n.labelPos.length !== 2 ||
+          !n.labelPos.every((v) => num(v) && Math.abs(v) <= 0.5))
+      )
+        fail("Invalid shape label position");
       const wire = ["Arrow", "Line"].includes(n.kind);
       if (
         ![

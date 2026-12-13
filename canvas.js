@@ -27,6 +27,8 @@ const $ = (id) => document.getElementById(id),
   paper = $("paper");
 const icons = {
   Select: "M5 3l15 9-7 1-3 7Z",
+  "Box Select":
+    "M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M4 11v2m16-2v2M11 4h2m-2 16h2",
   Hand: "M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-4 0-6-4l-3-5q0-3 4 0Z",
   Rectangle: "M4 5h16v14H4Z",
   Rounded: "M7 5h10q4 0 4 4v6q0 4-4 4H7q-4 0-4-4V9q0-4 4-4Z",
@@ -71,8 +73,8 @@ for (const k of [
     ico(k === "sticky" ? "Note" : k) +
     (b.textContent ? "<span>" + b.textContent + "</span>" : "");
 }
-const kinds = Object.keys(icons).slice(0, 13),
-  keys = "vhroedtgalpxn".split("");
+const kinds = Object.keys(icons).slice(0, 14),
+  keys = "vmhroedtgalpxn".split("");
 const empty = () => ({ name: "Untitled board", sketch: false, nodes: [] });
 let doc = empty(),
   selected = [],
@@ -143,7 +145,7 @@ $("menu").onclick = () => toggle("boards");
 $("export").onclick = () => toggle("downloads");
 $("library").onclick = () => {
   toggle("catalog");
-  if (!$("catalog").hidden) $("search").focus();
+  if (!$("catalog").hidden) searchField().focus();
 };
 $("help").onclick = () => $("guide").showModal();
 document
@@ -156,13 +158,17 @@ function use(t) {
   refresh();
 }
 kinds.forEach((t, j) => {
-  if ([2, 8, 11].includes(j))
+  if ([3, 9, 12].includes(j))
     $("tools").insertAdjacentHTML("beforeend", "<i></i>");
   let b = document.createElement("button");
   b.title = t + " (" + keys[j].toUpperCase() + ")";
   b.setAttribute("aria-label", t);
   b.innerHTML = ico(t, 21) + "<sup>" + keys[j].toUpperCase() + "</sup>";
-  b.onclick = () => use(t);
+  b.onclick = () => {
+    use(t);
+    if (t === "Box Select")
+      say("Drag around objects, even inside another shape");
+  };
   $("tools").append(b);
 });
 function make(kind, x, y, w = 150, h = 100, t = "") {
@@ -333,7 +339,76 @@ paper.onwheel = (e) => {
 };
 const defs =
   '<defs><filter id="rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".038" numOctaves="3" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
+const labelMeasure = document.createElement("canvas").getContext("2d");
+function canPlaceLabel(o) {
+  return !stroke(o) && o.kind !== "Text" && o.kind !== "Component";
+}
+
+// Keep the entire local text box inside the shape, even after resizing.
+// The top and bottom corners determine the available horizontal span.
+function placeLabel(o, width, height, targetX = 0, targetY = 0) {
+  const a = o.w / 2,
+    b = o.h / 2,
+    triangle = o.kind === "Triangle";
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const radius = Math.min(18, a, b);
+  function span(y) {
+    const v = Math.abs(y) / b;
+    switch (o.kind) {
+      case "Ellipse":
+        return a * Math.sqrt(Math.max(0, 1 - v * v));
+      case "Diamond":
+        return a * (1 - v);
+      case "Hexagon":
+        return a * (1 - v / 2);
+      case "Triangle":
+        return (a * (1 + y / b)) / 2;
+      case "Rounded": {
+        const dy = Math.max(0, Math.abs(y) - b + radius);
+        return a - radius + Math.sqrt(Math.max(0, radius ** 2 - dy ** 2));
+      }
+      default:
+        return a;
+    }
+  }
+  // For a triangle the widest placement sits on the base.
+  const room = (y, h) => Math.min(span(y - h), span(y + h));
+  let scale = 1;
+  function fits(s) {
+    const h = (height * s) / 2;
+    return h <= b && room(triangle ? b - h : 0, h) >= (width * s) / 2;
+  }
+  if (!fits(1)) {
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) lo = mid;
+      else hi = mid;
+    }
+    scale = lo;
+  }
+  const w = (width * scale) / 2,
+    h = (height * scale) / 2;
+  let low = triangle ? h + b * ((2 * w) / a - 1) : h - b,
+    high = b - h;
+  if (!triangle && room(high, h) < w) {
+    let lo = 0,
+      hi = high;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (room(mid, h) >= w) lo = mid;
+      else hi = mid;
+    }
+    high = lo;
+    low = -lo;
+  }
+  const y = clamp(targetY, low, high),
+    maxX = Math.max(0, room(y, h) - w);
+  return { x: clamp(targetX, -maxX, maxX), y, scale };
+}
 function label(o) {
+  if (!o.t) return "";
   let f =
     o.font === "Mono"
       ? "monospace"
@@ -351,12 +426,36 @@ function label(o) {
       ) || [""],
   );
   let size = Math.max(1, Math.min(o.size, (o.h - 4) / (lines.length * 1.2)));
-  return lines
-    .map(
-      (line, j) =>
-        `<text y="${(j - (lines.length - 1) / 2) * size * 1.2 + size * 0.33}" font-size="${size}" text-anchor="middle" fill="${o.ink}" font-family="${f}" font-style="${doc.sketch || o.font === "Hand" ? "italic" : "normal"}" ${line.length * size * 0.62 > o.w - 6 ? 'textLength="' + Math.max(1, o.w - 6) + '" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(line)}</text>`,
-    )
-    .join("");
+  let transform = "";
+  if (canPlaceLabel(o)) {
+    labelMeasure.font =
+      (doc.sketch || o.font === "Hand" ? "italic " : "") + size + "px " + f;
+    const widths = lines.map((line) =>
+      line.length * size * 0.62 > o.w - 6
+        ? Math.max(1, o.w - 6)
+        : labelMeasure.measureText(line).width,
+    );
+    const width = Math.max(...widths) + 6,
+      height = lines.length * size * 1.2 + 4;
+    const p = placeLabel(
+      o,
+      width,
+      height,
+      (o.labelPos?.[0] || 0) * o.w,
+      (o.labelPos?.[1] || 0) * o.h,
+    );
+    transform = `<g data-label="true" data-w="${width}" data-h="${height}" transform="translate(${p.x} ${p.y}) scale(${p.scale})"><rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" fill="transparent"/>`;
+  }
+  return (
+    transform +
+    lines
+      .map(
+        (line, j) =>
+          `<text y="${(j - (lines.length - 1) / 2) * size * 1.2 + size * 0.33}" font-size="${size}" text-anchor="middle" fill="${o.ink}" font-family="${f}" font-style="${doc.sketch || o.font === "Hand" ? "italic" : "normal"}" ${line.length * size * 0.62 > o.w - 6 ? 'textLength="' + Math.max(1, o.w - 6) + '" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(line)}</text>`,
+      )
+      .join("") +
+    (transform ? "</g>" : "")
+  );
 }
 function render(o) {
   let { kind: k, x, y, w, h, ink, fill } = o,
@@ -461,6 +560,16 @@ function draw() {
   for (let [axis, pos] of gesture?.guides || [])
     s += `<path stroke="#9260ec" stroke-width="${1 / z}" stroke-dasharray="${4 / z}" d="${axis === "x" ? "M" + pos + " " + (cy - h / z) + "v" + (2 * h) / z : "M" + (cx - w / z) + " " + pos + "h" + (2 * w) / z}"/>`;
   paper.innerHTML = s;
+  // Let a selected container's label be grabbed even under a child.
+  if (selected.length === 1 && !single()?.lock && tool === "Select") {
+    const node = paper.querySelector("[data-key='" + selected[0] + "']");
+    const label = node?.querySelector("[data-label]");
+    if (label && node.nextElementSibling?.hasAttribute("data-key")) {
+      const overlay = node.cloneNode(false);
+      overlay.append(label);
+      paper.append(overlay);
+    }
+  }
   window.refreshMini?.();
   $("zoom").textContent = Math.round(z * 100) + "%";
   $("intro").hidden = objects().length > 0 || tool !== "Select" || !!gesture;
@@ -641,7 +750,21 @@ function properties() {
   }
   section(n > 1 ? n + " selected" : o.kind);
   if (n === 1 && o.kind !== "Pen" && !o.lock) btn("Edit text", () => edit(o));
+  if (n === 1 && !o.lock && o.t && canPlaceLabel(o)) {
+    if (o.labelPos) btn("Centre label", () => change(() => delete o.labelPos));
+    const hint = document.createElement("small");
+    hint.textContent = "Drag text to position it inside the shape.";
+    row.append(hint);
+  }
   btn(o.lock ? "Unlock" : "Lock", () => setProp("lock", !o.lock));
+  if (n === 1 && canPlaceLabel(o)) {
+    const contents = enclosed(bounds(o));
+    if (contents.some((key) => key !== o.id))
+      btn(o.lock ? "Select contents" : "Select with contents", () => {
+        selected = contents;
+        refresh();
+      });
+  }
   btn("Duplicate", duplicate);
   if (o.lock) return;
   if (n > 1) {
@@ -732,6 +855,23 @@ function under(x, y) {
       return Math.abs(u) <= o.w / 2 && Math.abs(v) <= o.h / 2;
     });
 }
+// Both selection paths use the same full-enclosure rule in board coordinates.
+function enclosed([l, t, r, b], base = []) {
+  const ids = new Set(base),
+    selectedGroups = new Set();
+  for (const o of objects()) {
+    if (o.lock || ids.has(o.id)) continue;
+    const [left, top, right, bottom] = bounds(o);
+    if (left >= l && top >= t && right <= r && bottom <= b) {
+      ids.add(o.id);
+      if (o.group) selectedGroups.add(o.group);
+    }
+  }
+  if (selectedGroups.size)
+    for (const o of objects())
+      if (!o.lock && selectedGroups.has(o.group)) ids.add(o.id);
+  return [...ids];
+}
 function team(o) {
   return o.group
     ? objects()
@@ -769,7 +909,11 @@ paper.onpointerdown = (e) => {
     mode: "pan",
   });
   if (space || tool === "Hand" || e.button === 1) return;
-  if (tool !== "Select") {
+  if (tool === "Box Select" || (tool === "Select" && !h && !o)) {
+    g.mode = "box";
+    if (!e.shiftKey) selected = [];
+    g.ids = selected;
+  } else if (tool !== "Select") {
     let v = make(tool, round(x), round(y));
     g.obj = v;
     g.mode = "create";
@@ -800,10 +944,18 @@ paper.onpointerdown = (e) => {
     else if (!selected.includes(o.id)) selected = ids;
     g.mode = "move";
     g.orig = structuredClone(chosen());
-  } else {
-    g.mode = "box";
-    if (!e.shiftKey) selected = [];
-    g.ids = selected;
+    const label = e.target.closest("[data-label]");
+    if (label && !o.lock && !e.shiftKey && selected.length === 1) {
+      const { e: lx, f: ly } = label.transform.baseVal.getItem(0).matrix;
+      Object.assign(g, {
+        mode: "label",
+        obj: o,
+        lx,
+        ly,
+        width: +label.dataset.w,
+        height: +label.dataset.h,
+      });
+    }
   }
   $("props").hidden = true;
   draw();
@@ -818,6 +970,12 @@ paper.onpointermove = (e) => {
   if (!g.moved && Math.hypot(e.clientX - g.px, e.clientY - g.py) < 3) return;
   g.moved = true;
   switch (g.mode) {
+    case "label": {
+      const [u, v] = rotate([dx, dy], -o.angle);
+      const p = placeLabel(o, g.width, g.height, g.lx + u, g.ly + v);
+      o.labelPos = [p.x / o.w, p.y / o.h];
+      break;
+    }
     case "pan":
       cx = g.cx - (e.clientX - g.px) / z;
       cy = g.cy - (e.clientY - g.py) / z;
@@ -828,17 +986,7 @@ paper.onpointermove = (e) => {
         r = Math.max(x, g.x),
         b = Math.max(y, g.y);
       g.rect = [l, t, r, b];
-      selected = [
-        ...new Set([
-          ...g.ids,
-          ...objects()
-            .filter((o) => {
-              let [a, c, d, f] = bounds(o);
-              return a >= l && c >= t && d <= r && f <= b;
-            })
-            .flatMap(team),
-        ]),
-      ];
+      selected = enclosed(g.rect, g.ids);
       break;
     }
     case "move":
@@ -914,6 +1062,7 @@ paper.onpointerup = (e) => {
   if (!g || g.pid !== e.pointerId) return;
   gesture = null;
   let o = g.obj;
+  if (g.mode === "box") tool = "Select";
   if (g.mode === "create") {
     if (!g.moved) {
       if (wire(o)) {
@@ -931,7 +1080,7 @@ paper.onpointerup = (e) => {
   }
   commit(g.old);
   if (g.mode === "create" && ["Note", "Text"].includes(o.kind)) edit(o);
-  if (g.mode === "move" && !g.moved && selected.length === 1) {
+  if (["move", "label"].includes(g.mode) && !g.moved && selected.length === 1) {
     if (lastTap?.id === selected[0] && Date.now() - lastTap.time < 420) {
       edit(single());
       lastTap = null;
@@ -960,13 +1109,9 @@ function addCard(item, x = cx, y = cy) {
 }
 for (let k in groups) $("group").add(new Option(k, k));
 function tiles() {
-  let q = $("search").value.toLowerCase();
+  let q = $("search").value.trim().toLowerCase();
   $("tiles").replaceChildren();
-  for (let item of catalog.filter((o) =>
-    q
-      ? (o.t + " " + o.group).toLowerCase().includes(q)
-      : o.group === $("group").value,
-  )) {
+  for (const item of findPresets(q, $("group").value)) {
     let b = document.createElement("button");
     b.innerHTML =
       '<svg width="78" height="38" viewBox="-132 -64 264 128">' +
@@ -980,10 +1125,41 @@ function tiles() {
     $("tiles").append(b);
   }
   if (!$("tiles").children.length) $("tiles").textContent = "No matches";
+  $("group").hidden = !!q;
+  $("catalog").scrollTop = 0;
 }
-$("search").oninput = tiles;
+function searchField() {
+  return $("quickFind").offsetWidth ? $("quickFind") : $("search");
+}
+function openSearch() {
+  hide();
+  $("catalog").hidden = false;
+}
+for (const field of [$("quickFind"), $("search")]) {
+  field.oninput = () => {
+    $("quickFind").value = $("search").value = field.value;
+    openSearch();
+    tiles();
+  };
+  field.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      hide();
+      field.blur();
+    }
+    if (
+      e.key === "Enter" &&
+      field.value.trim() &&
+      $("tiles").firstElementChild
+    ) {
+      field.blur();
+      $("tiles").firstElementChild.click();
+    }
+  };
+}
+$("quickFind").onfocus = $("quickFind").onclick = openSearch;
 $("group").onchange = () => {
-  $("search").value = "";
+  $("quickFind").value = $("search").value = "";
   tiles();
 };
 tiles();
@@ -1046,6 +1222,13 @@ onkeydown = (e) => {
     mod = e.ctrlKey || e.metaKey;
   if (k === "escape") return cancel();
   if (gesture) return;
+  if (k === "/" && !mod) {
+    e.preventDefault();
+    openSearch();
+    searchField().focus();
+    searchField().select();
+    return;
+  }
   if (mod) {
     if (!["z", "y", "d", "a", "g", "s"].includes(k)) return;
     e.preventDefault();
