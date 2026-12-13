@@ -1,5 +1,7 @@
 # SketchPad 2
 
+See the [local import and MCP guide](tools/sketchpad/README.md) for screenshot drafts, spreadsheet edges and agent-assisted reconstruction.
+
 A browser workspace for sketching, reusing diagrams and presenting a workflow. Start from a blank board, a component board or a template. See the [20-feature walkthrough](TESTING.md) and [contribution guide](CONTRIBUTING.md).
 
 **Keep the public demo synthetic.** Use an approved internal host and repository for internal work. No backend, remote fonts, analytics, AI endpoint or runtime package installation is required.
