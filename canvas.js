@@ -953,6 +953,7 @@ function addCard(item, x = cx, y = cy) {
   }
   insert({
     ...make("Component", x, y, 248, 112, item.t),
+    ...(item.tech ? { tech: item.tech, display: item.display } : {}),
     k: item.k,
     d: item.d || "",
   });

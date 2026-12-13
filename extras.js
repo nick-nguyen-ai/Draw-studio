@@ -180,6 +180,13 @@
         title = entry.title + " · Copy";
         if (blank) d.name = title;
         setDocument(d, true);
+      } else if (query.has("tech") && !blank) {
+        let item = Tech.make(query.get("tech"), query.get("display") || "card");
+        title = item.t;
+        setDocument(
+          { nodes: [{ id: 0, ...item, x: 0, y: 0 }], edges: [] },
+          true,
+        );
       } else if (query.has("preset") && !blank) {
         let item = catalog[Number(query.get("preset"))];
         if (!item) fail("Preset unavailable");
@@ -213,7 +220,8 @@
         base.edges = structuredClone(model.edges);
       }
       ready = true;
-      if (!id && (q || query.has("preset")) && cfg.local) save();
+      if (!id && (q || query.has("preset") || query.has("tech")) && cfg.local)
+        save();
       else if (!id) status(cfg.local ? "New local board" : "Session only");
     } catch (e) {
       temporary = true;
@@ -974,6 +982,42 @@
   }
   let paint = null;
 
+  function technologies() {
+    panel.close();
+    if (!blank && preview) return notice("Return to your working copy first");
+    Tech.open((item) => {
+      if (blank) {
+        hide();
+        addCard(item);
+      } else add(item.k, cx, cy, item);
+    });
+  }
+  const techAdd = document.createElement("button");
+  techAdd.textContent = "Technologies";
+  techAdd.id = "techAdd";
+  techAdd.onclick = technologies;
+  node("search").before(techAdd);
+  function logoDisplay() {
+    const selectedTech = (blank ? chosen() : [sel]).filter((o) => o?.tech);
+    const all = data().nodes.filter((o) => o.tech);
+    if (!all.length) return technologies();
+    show(
+      "Logo display",
+      '<p>Generic role hides names and details on the canvas. Board data and text exports still contain them.</p><label>Apply to <select id="techScope"></select></label><div id="ops" class="list"></div>',
+    );
+    const scope = node("techScope");
+    if (selectedTech.length)
+      scope.add(
+        new Option("Selection (" + selectedTech.length + ")", "selection"),
+      );
+    scope.add(new Option("All technologies (" + all.length + ")", "all"));
+    for (const [v, label] of Object.entries(Tech.styles))
+      op(label, () => {
+        const targets = scope.value === "all" ? all : selectedTech;
+        modify(() => targets.forEach((o) => (o.display = v)));
+        panel.close();
+      });
+  }
   function commands() {
     show(
       currentTitle(),
@@ -984,6 +1028,8 @@
         "</p>",
     );
     op("Workspace", () => location.assign("./index.html"));
+    op("Technologies", technologies);
+    op("Logo display", logoDisplay);
     op("Rename", rename);
     if (on("history") && cfg.local) op("Checkpoints", versions);
     if (on("code")) op("Code & handoff", () => code(), "sun");

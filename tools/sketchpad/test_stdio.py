@@ -30,6 +30,42 @@ async def test():
         assert (await call("get_component", id=first["id"]))["title"] == "Vector index"
         assert len((await call("search_templates"))["result"]) == 12
         assert len((await call("get_design_rules"))["roles"]) == 16
+        for term, title in [
+            ("AWS S3", "S3"),
+            ("S3 Bucket", "Bucket"),
+            ("AWS Lambda", "Lambda"),
+            ("Postgres", "PostgreSQL"),
+            ("Bedrock AgentCore", "Bedrock AgentCore"),
+            ("OpenAI", "OpenAI"),
+            ("Anthropic", "Anthropic"),
+            ("Redis", "Redis"),
+        ]:
+            match = (await call("search_components", query=term))["result"][0]
+            assert match["title"] == title, match
+            tech_id = match["id"]
+            assert (await call("get_component", id=tech_id))["id"] == tech_id
+        example = {
+            "nodes": [
+                {"id": "a", "label": "AWS Lambda", "x": 0, "y": 0},
+                {
+                    "id": "b",
+                    "label": "Cache",
+                    "preset": tech_id,
+                    "display": "icon",
+                    "x": 340,
+                    "y": 0,
+                },
+            ],
+            "edges": [{"source": "a", "target": "b"}],
+        }
+        for mode in ("standardised", "faithful"):
+            native = (await call("build_diagram", graph=example, mode=mode))["board"]
+            assert native["nodes"][0]["tech"] == "aws-service-awslambda"
+            assert native["nodes"][1]["display"] == "icon"
+            assert (await call("validate_diagram", board=native))["valid"]
+            assert (await call("render_preview", board=native))["result"].count(
+                "data:image/png;base64,"
+            ) == 2
         graph = await call("get_schema")
         generated = await call("build_diagram", graph=graph)
         board = generated["board"]

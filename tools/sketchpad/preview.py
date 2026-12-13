@@ -2,7 +2,52 @@
 
 from html import escape
 
-from core import relations, roles, validate
+import json
+from functools import lru_cache
+from core import ROOT, TECH, relations, roles, validate
+
+
+@lru_cache(maxsize=4)
+def images(kind):
+    filename = "group" if kind == "Category" else kind.lower()
+    raw = (ROOT / "technology" / (filename + ".js")).read_text("utf8")
+    return json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
+
+
+def technology(n):
+    style = n["display"]
+    generic = style == "generic"
+    x, y = n["x"], n["y"]
+    row = TECH[n["tech"]]
+    result = f'<g transform="translate({x},{y})">'
+    if style in ("card", "hidden", "generic"):
+        result += '<rect x="-110" y="-50" rx="12" width="220" height="100" stroke="#c9ced6" fill="white"/>'
+    if style in ("card", "label", "icon"):
+        png = images(row["type"])[n["tech"]]
+        a, b, w = {
+            "card": (-100, -22, 44),
+            "label": (-28, -44, 56),
+            "icon": (-40, -40, 80),
+        }[style]
+        result += f'<image x="{a}" y="{b}" width="{w}" height="{w}" href="data:image/png;base64,{png}"/>'
+    if style != "icon":
+        label = roles[n["k"]] if generic else n["t"]
+        detail = (
+            (n["d"] or row["group"])
+            if style == "card"
+            else n["d"]
+            if style == "hidden"
+            else ""
+        )
+        a = 26 if style == "card" else 0
+        b = 33 if style == "label" else -3 if detail else 5
+        size = min(15, (225 if a else 320) / max(1, len(label)))
+        result += f'<text x="{a}" y="{b}" font-size="{size}" font-weight="bold">{escape(label)}</text>'
+        if detail:
+            result += (
+                f'<text x="{a}" y="18" font-size="11">{escape(detail[:24])}</text>'
+            )
+    return result + "</g>"
 
 
 def render(board):
@@ -55,6 +100,9 @@ def render(board):
         )
     for n in blocks.values():
         x, y = n["x"], n["y"]
+        if "tech" in n:
+            out.append(technology(n))
+            continue
         role = roles[n["k"]] if component else n["kind"]
         out.append(
             f'<g transform="translate({x},{y})"><rect x="-110" y="-50" rx="10" width="220" height="100" stroke="#282934" fill="#fff8db"/><text y="-8" font-weight="bold" font-size="15">{escape(n["t"][:24])}</text><text y="19" font-size="13">{escape(role)}</text></g>'

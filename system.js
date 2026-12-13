@@ -80,6 +80,7 @@ function shapeArt(k,active,mini=false){
  return '<g stroke="'+ink+'" stroke-width="'+(mini?6:1.7)+'" stroke-linejoin="round" fill="none">'+(active?'<path d="'+s.path+'" stroke="'+accent+'" stroke-width="10"/>':'')+'<path d="'+s.path+'" fill="'+fill+'"/>'+decor+'</g>'
 }
 function card(o,active){
+ if(o.tech)return Tech.card(o,active,esc);
  let k=o.k,s=shapes[k],y=s.offset,w=k===13?140:k===1?146:k===2?165:176;
  let labels=txt(short(o.t,24),0,y+(o.d?-3:6),tokens.title,true,w)+txt(short(o.d,26),0,y+17,tokens.detail,false,k===13?112:w);
  if(k===14)labels=labels.replaceAll(tokens.ink,'#ffffff').replaceAll(tokens.muted,'#eeeeee')
