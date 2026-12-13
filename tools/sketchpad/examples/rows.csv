@@ -1,0 +1,5 @@
+source,target,label,relation
+Portal,AI agent,Start,Request
+AI agent,Knowledge,Lookup,Request
+AI agent,Manual review,Escalate,Exception
+Manual review,Case queue,Decision,Approval

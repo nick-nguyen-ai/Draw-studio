@@ -1,0 +1,1555 @@
+{
+  "catalog": [
+    {
+      "group": "Essentials",
+      "k": 0,
+      "t": "Portal",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 1,
+      "t": "Workflow",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 2,
+      "t": "AI agent",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 3,
+      "t": "Knowledge",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 4,
+      "t": "Service",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 5,
+      "t": "Data",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 6,
+      "t": "Team",
+      "d": ""
+    },
+    {
+      "group": "Essentials",
+      "k": 7,
+      "t": "Note",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Customer",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Operator",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Case owner",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Approver",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Product owner",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 6,
+      "t": "Support team",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 1,
+      "t": "Case intake",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 1,
+      "t": "Manual review",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 1,
+      "t": "Escalation",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 13,
+      "t": "Eligibility decision",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 1,
+      "t": "Exception handling",
+      "d": ""
+    },
+    {
+      "group": "People & operations",
+      "k": 1,
+      "t": "Customer notification",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Web application",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Mobile app",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Staff workbench",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Case queue",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Chat panel",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Form",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "File upload",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Review screen",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Dashboard",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Accessibility layer",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 0,
+      "t": "Design system",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 4,
+      "t": "Frontend API",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 4,
+      "t": "Session service",
+      "d": ""
+    },
+    {
+      "group": "Experience & frontend",
+      "k": 12,
+      "t": "UI event",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Durable workflow",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Activity",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Worker",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 12,
+      "t": "Task queue",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 12,
+      "t": "Signal",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Child workflow",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Timer",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 13,
+      "t": "Rules engine",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 13,
+      "t": "AI router",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Parallel tasks",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Join",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Retry",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Timeout",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Compensation",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Human handoff",
+      "d": ""
+    },
+    {
+      "group": "Orchestration",
+      "k": 1,
+      "t": "Fallback",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "API gateway",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "REST endpoint",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "GraphQL resolver",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "gRPC service",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "AI adapter",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Service contract",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Microservice",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Batch processor",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "External system",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Webhook",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Rate limiter",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Circuit breaker",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Notification API",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Schema registry",
+      "d": ""
+    },
+    {
+      "group": "Backend & integration",
+      "k": 4,
+      "t": "Tool gateway",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Event bus",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Topic",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Queue",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Event producer",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Event consumer",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Dead letter queue",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Change capture",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Audit event",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 12,
+      "t": "Stream processor",
+      "d": ""
+    },
+    {
+      "group": "Events & streaming",
+      "k": 5,
+      "t": "Outbox",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Assistant",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Coordinator",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Planner",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Executor",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Specialist agent",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Evaluator",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 2,
+      "t": "Agent runtime",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 4,
+      "t": "Agent interface",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 4,
+      "t": "Tool",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 4,
+      "t": "MCP client",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 4,
+      "t": "MCP server",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 3,
+      "t": "Skill",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 3,
+      "t": "Tool registry",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 3,
+      "t": "Working memory",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 5,
+      "t": "Long-term memory",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 1,
+      "t": "Tool invocation",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 8,
+      "t": "Action permission",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 8,
+      "t": "Step limit",
+      "d": ""
+    },
+    {
+      "group": "AI agents & tools",
+      "k": 1,
+      "t": "Agent handoff",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Language model",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Embedding model",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Reranker",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Classifier",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Vision model",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Speech model",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 14,
+      "t": "Forecast model",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 4,
+      "t": "Model gateway",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 4,
+      "t": "Inference endpoint",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 3,
+      "t": "Prompt template",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 3,
+      "t": "Model registry",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 8,
+      "t": "Output schema",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 8,
+      "t": "Token budget",
+      "d": ""
+    },
+    {
+      "group": "Models & inference",
+      "k": 13,
+      "t": "Model selector",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Source document",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Curated wiki",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Knowledge graph",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Data catalogue",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Parser",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Chunker",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Indexer",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Retriever",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Context builder",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 4,
+      "t": "Search API",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 5,
+      "t": "Vector index",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 8,
+      "t": "Access filter",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 8,
+      "t": "Citation check",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Source reference",
+      "d": ""
+    },
+    {
+      "group": "Knowledge & retrieval",
+      "k": 3,
+      "t": "Retrieval policy",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "SQL database",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Document store",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Object storage",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Cache",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Data lake",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Warehouse",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Lakehouse",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Feature store",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Case record",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 1,
+      "t": "Data pipeline",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 1,
+      "t": "Data migration",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 8,
+      "t": "Quality check",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 8,
+      "t": "Retention rule",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 8,
+      "t": "Data lineage",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Backup",
+      "d": ""
+    },
+    {
+      "group": "Data platform",
+      "k": 5,
+      "t": "Replica",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Cloud account",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Region",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Availability zone",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Container cluster",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Namespace",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Pod",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Virtual machine",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Serverless function",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Container runtime",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Autoscaling group",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Managed service",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Storage volume",
+      "d": ""
+    },
+    {
+      "group": "Cloud & compute",
+      "k": 9,
+      "t": "Recovery region",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Virtual network",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Private subnet",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Public subnet",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Private endpoint",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Load balancer",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "DNS",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "CDN",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 9,
+      "t": "Service mesh",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 8,
+      "t": "Firewall",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Identity provider",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "SSO",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Service identity",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Role",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Secrets vault",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Key manager",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 15,
+      "t": "Certificate",
+      "d": ""
+    },
+    {
+      "group": "Network & identity",
+      "k": 8,
+      "t": "Access policy",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Source repository",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Pull request",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Build pipeline",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Unit tests",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Integration tests",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Dependency scan",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Image scan",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Artifact registry",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Infrastructure plan",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Deployment",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Feature flag",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Canary release",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 10,
+      "t": "Rollback",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 8,
+      "t": "Release gate",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 9,
+      "t": "Development",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 9,
+      "t": "Test environment",
+      "d": ""
+    },
+    {
+      "group": "DevOps & release",
+      "k": 9,
+      "t": "Production",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 6,
+      "t": "Control owner",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 6,
+      "t": "Model validator",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 3,
+      "t": "Policy register",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 3,
+      "t": "Decision record",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 3,
+      "t": "Model card",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 3,
+      "t": "Risk assessment",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 3,
+      "t": "Evidence pack",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Approval gate",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Compliance check",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Segregation of duties",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Human oversight",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Change approval",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Privacy assessment",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 5,
+      "t": "Audit log",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Review schedule",
+      "d": ""
+    },
+    {
+      "group": "Governance & risk",
+      "k": 8,
+      "t": "Exception approval",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Input guard",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Prompt injection check",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Sensitive data filter",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Redaction",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Tool allowlist",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Policy evaluator",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Grounding check",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Output guard",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Safety classifier",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Data loss prevention",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Cost limit",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 8,
+      "t": "Stop condition",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 1,
+      "t": "Safe fallback",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 1,
+      "t": "Human escalation",
+      "d": ""
+    },
+    {
+      "group": "AI guardrails",
+      "k": 13,
+      "t": "Risk threshold",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 3,
+      "t": "Golden dataset",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 10,
+      "t": "Evaluation suite",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 10,
+      "t": "Regression test",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 10,
+      "t": "Scenario replay",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 10,
+      "t": "Offline evaluation",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Online evaluation",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Human feedback",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Quality metric",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Drift monitor",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Latency",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Token usage",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Cost monitor",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Trace",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Span",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Logs",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Metrics",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Alert",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 11,
+      "t": "Service objective",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 1,
+      "t": "Incident response",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 3,
+      "t": "Runbook",
+      "d": ""
+    },
+    {
+      "group": "Evaluation & monitoring",
+      "k": 10,
+      "t": "Recovery test",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Sticky note",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Question",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Assumption",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Risk",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Dependency",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Decision",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Action item",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Scope boundary",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Parking lot",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Opportunity",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Open issue",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Milestone",
+      "d": ""
+    },
+    {
+      "group": "Workshop",
+      "k": 7,
+      "t": "Proposed change",
+      "d": ""
+    }
+  ],
+  "families": [
+    "Surface",
+    "Workflow",
+    "Agent",
+    "Knowledge",
+    "Service",
+    "Store",
+    "Actor",
+    "Annotation",
+    "Control",
+    "Cloud",
+    "Delivery",
+    "Telemetry",
+    "Event",
+    "Decision",
+    "Model",
+    "Identity"
+  ],
+  "tokens": {
+    "accent": "#ffcc00",
+    "ink": "#1b1b1b",
+    "muted": "#515151",
+    "surface": "#ffffff",
+    "line": "#bcbcbc",
+    "paper": "#f6f6f4",
+    "soft": "#fff4bf",
+    "font": "Arial, sans-serif",
+    "radius": 12,
+    "step": 4,
+    "title": 16,
+    "detail": 14,
+    "icon": 24
+  },
+  "relations": [
+    "Request",
+    "Response",
+    "Event",
+    "Data transfer",
+    "Approval",
+    "Exception",
+    "Observes",
+    "Depends on",
+    "Deployed to",
+    "Owned by"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SketchPad Import"
+  short_description: "Reconstruct editable diagrams from images and tables"
+  default_prompt: "Use $sketchpad-import to turn this screenshot into a locally editable board and flag any uncertain arrows."

@@ -1,0 +1,67 @@
+{
+  "editor": "component",
+  "valid": true,
+  "mode": "standardised",
+  "nodes": 5,
+  "edges": 4,
+  "mapping": [
+    {
+      "source": "A",
+      "native": 1,
+      "role": "Surface",
+      "preset": "7e39a75142dc",
+      "detail": ""
+    },
+    {
+      "source": "B",
+      "native": 2,
+      "role": "Agent",
+      "preset": "09edc8f3c2e1",
+      "detail": ""
+    },
+    {
+      "source": "C",
+      "native": 3,
+      "role": "Knowledge",
+      "preset": "341d94fea4cf",
+      "detail": ""
+    },
+    {
+      "source": "D",
+      "native": 4,
+      "role": "Workflow",
+      "preset": "004f240353ea",
+      "detail": ""
+    },
+    {
+      "source": "E",
+      "native": 5,
+      "role": "Surface",
+      "preset": "cff4d0908f55",
+      "detail": ""
+    }
+  ],
+  "relationships": [
+    {
+      "source": "A",
+      "target": "B",
+      "label": "Start"
+    },
+    {
+      "source": "B",
+      "target": "C",
+      "label": "Lookup"
+    },
+    {
+      "source": "B",
+      "target": "D",
+      "label": "Escalate"
+    },
+    {
+      "source": "D",
+      "target": "E",
+      "label": "Decision"
+    }
+  ],
+  "review": []
+}
