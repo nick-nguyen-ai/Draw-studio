@@ -1,6 +1,12 @@
 # Contribute a Draw Studio template
 
-Use this workflow to submit an editable diagram from any folder. The only files in a new template are a native diagram and its searchable metadata. No app server, public file upload service or editor changes are needed. This workflow validates the repository collection. The current site does not yet display an automatic gallery.
+Use this workflow to submit an editable diagram from any folder. The only files in a new template are a native diagram and its searchable metadata. No app server, public file upload service or editor changes are needed. This workflow validates the repository collection. The next build automatically indexes validated entries.
+
+## Choose a collection
+
+Use `shared-draws/individuals/<owner>/<slug>/` for contributors and `shared-draws/teams/<team>/<slug>/` for teams. Pass `--owner example` or `--owner example --team` to prepare. Reserve `templates/<slug>/` for curated starters. IDs use lowercase letters, digits and single hyphens. Names identify collections and confer no permissions. Title uniqueness applies within each collection.
+
+Alternatively open Studio → Contribute a template and download meta.json and diagram.json into the indicated folder. Inspect both files, run the checker and build, then submit only that pair. A board backup contains additional information and cannot be substituted for diagram.json.
 
 ## For Claude Code and Codex
 

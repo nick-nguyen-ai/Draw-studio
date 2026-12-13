@@ -1,0 +1,7 @@
+{
+  "title": "Service onboarding",
+  "summary": "Trace approvals from request to release.",
+  "category": "workflow",
+  "version": 1,
+  "editor": "component"
+}

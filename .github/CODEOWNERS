@@ -1,0 +1,9 @@
+# Replace with the internal maintainers when importing.
+/.github/ @nick-nguyen-ai
+/tools/ @nick-nguyen-ai
+/skills/ @nick-nguyen-ai
+/templates/ @nick-nguyen-ai
+/shared-draws/ @nick-nguyen-ai
+/*.js @nick-nguyen-ai
+/*.html @nick-nguyen-ai
+/*.css @nick-nguyen-ai

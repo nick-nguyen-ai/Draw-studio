@@ -1,0 +1,74 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "k": 6,
+      "t": "Service owner",
+      "d": "Propose a change",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 1,
+      "k": 1,
+      "t": "Assessment",
+      "d": "Review dependencies",
+      "x": 330,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "k": 8,
+      "t": "Approval",
+      "d": "Check release readiness",
+      "x": 660,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "k": 10,
+      "t": "Deploy",
+      "d": "Publish service",
+      "x": 660,
+      "y": 190
+    },
+    {
+      "id": 4,
+      "k": 11,
+      "t": "Monitoring",
+      "d": "Track service health",
+      "x": 330,
+      "y": 190
+    }
+  ],
+  "edges": [
+    {
+      "id": 100,
+      "a": 0,
+      "b": 1,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 101,
+      "a": 1,
+      "b": 2,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 102,
+      "a": 2,
+      "b": 3,
+      "t": "",
+      "rel": 4
+    },
+    {
+      "id": 103,
+      "a": 4,
+      "b": 3,
+      "t": "",
+      "rel": 6
+    }
+  ]
+}

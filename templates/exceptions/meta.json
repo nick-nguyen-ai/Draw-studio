@@ -1,0 +1,7 @@
+{
+  "title": "Exception handoff",
+  "summary": "Decide who owns a case when a check fails.",
+  "category": "workflow",
+  "version": 1,
+  "editor": "component"
+}

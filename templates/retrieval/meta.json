@@ -1,0 +1,7 @@
+{
+  "title": "Knowledge assistant",
+  "summary": "Connect an assistant to search, sources and inference.",
+  "category": "architecture",
+  "version": 1,
+  "editor": "component"
+}

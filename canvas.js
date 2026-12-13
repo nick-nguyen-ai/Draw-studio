@@ -104,13 +104,7 @@ function say(s) {
   timeout = setTimeout(() => ($("toast").hidden = true), 2600);
 }
 function save() {
-  try {
-    localStorage.setItem(key, snapshot());
-    $("status").textContent = "✓ Saved locally";
-  } catch {
-    $("status").textContent = "Session only";
-    say("Export JSON to keep your work");
-  }
+  window.studioSave?.();
 }
 function commit(old) {
   if (old !== snapshot()) {
@@ -375,13 +369,16 @@ function render(o) {
     text = "";
   if (wire(o)) {
     let [[u, v], [r, s]] = ends(o),
-      d = `M${u} ${v}L${r} ${s}`;
+      bend = o.elbow && Math.abs(s - v) > 2 && Math.abs(u - r) > 2,
+      d = bend ? `M${u} ${v}H${(u + r) / 2}V${s}H${r}` : `M${u} ${v}L${r} ${s}`;
     hit = `<path d="${d}" stroke="transparent" stroke-width="16" fill="none"/>`;
     art =
       `<path d="${d}"/>` +
       (k === "Arrow"
-        ? `<path transform="translate(${r} ${s}) rotate(${(Math.atan2(s - v, r - u) * 180) / Math.PI})" d="M-12 -6L0 0-12 6" fill="none" stroke-dasharray="none"/>`
+        ? `<path transform="translate(${r} ${s}) rotate(${(Math.atan2(bend ? 0 : s - v, r - u) * 180) / Math.PI})" d="M-12 -6L0 0-12 6" fill="none" stroke-dasharray="none"/>`
         : "");
+    if (o.t)
+      text = `<text x="${(u + r) / 2}" y="${(v + s) / 2 + 4}" font-size="14" fill="${o.ink}" text-anchor="middle" font-family="Arial" paint-order="stroke" stroke="white" stroke-width="5">${esc(o.t)}</text>`;
   } else if (k === "Component")
     return `<g data-key="${o.id}" transform="${transform} scale(${w / 248} ${h / 112})" opacity="${o.opacity}">${card({ ...o, id: 0, x: 0, y: 0 }, false)}</g>`;
   else if (k === "Pen") {
@@ -462,7 +459,10 @@ function draw() {
     let [l, t, r, b] = gesture.rect;
     s += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" stroke="#6654d9" fill="#6654d91a"/>`;
   }
+  for (let [axis, pos] of gesture?.guides || [])
+    s += `<path stroke="#9260ec" stroke-width="${1 / z}" stroke-dasharray="${4 / z}" d="${axis === "x" ? "M" + pos + " " + (cy - h / z) + "v" + (2 * h) / z : "M" + (cx - w / z) + " " + pos + "h" + (2 * w) / z}"/>`;
   paper.innerHTML = s;
+  window.refreshMini?.();
   $("zoom").textContent = Math.round(z * 100) + "%";
   $("intro").hidden = objects().length > 0 || tool !== "Select" || !!gesture;
   for (let [k, v] of Object.entries({
@@ -484,7 +484,7 @@ function refresh() {
   properties();
 }
 function edit(o) {
-  if (!o || stroke(o) || o.lock) return;
+  if (!o || o.kind === "Pen" || o.lock) return;
   let d = $("editor"),
     t = d.querySelector("textarea");
   t.value = o.t;
@@ -641,7 +641,7 @@ function properties() {
     row.append(el);
   }
   section(n > 1 ? n + " selected" : o.kind);
-  if (n === 1 && !stroke(o) && !o.lock) btn("Edit text", () => edit(o));
+  if (n === 1 && o.kind !== "Pen" && !o.lock) btn("Edit text", () => edit(o));
   btn(o.lock ? "Unlock" : "Lock", () => setProp("lock", !o.lock));
   btn("Duplicate", duplicate);
   if (o.lock) return;
@@ -678,6 +678,7 @@ function properties() {
         "#bad9ff",
         "#adedd5",
       ]);
+    if (wire(o)) btn("Elbow", () => setProp("elbow", !o.elbow), o.elbow);
     if (!["Text", "Note"].includes(o.kind)) {
       section("Stroke");
       for (let w of [1, 2, 4, 7])
@@ -842,10 +843,25 @@ paper.onpointermove = (e) => {
       break;
     }
     case "move":
+      g.guides = [];
+      if (snap && g.orig.length === 1 && !stroke(g.orig[0]) && !e.altKey) {
+        let start = g.orig[0];
+        for (let axis of ["x", "y"]) {
+          let delta = axis === "x" ? dx : dy;
+          let nearest = objects().find(
+            (n) =>
+              !stroke(n) &&
+              n.id !== start.id &&
+              Math.abs(n[axis] - start[axis] - delta) < 6 / z,
+          );
+          if (nearest) g.guides.push([axis, nearest[axis]]);
+        }
+      }
       for (let v of g.orig) {
         let n = get(v.id);
         Object.assign(n, v);
         offset(n, round(dx), round(dy));
+        if (!v.lock) for (let [axis, pos] of g.guides) n[axis] = pos;
       }
       break;
     case "rotate":
@@ -936,7 +952,11 @@ function addCard(item, x = cx, y = cy) {
     x += 32;
     y += 32;
   }
-  insert({ ...make("Component", x, y, 248, 112, item.t), k: item.k });
+  insert({
+    ...make("Component", x, y, 248, 112, item.t),
+    k: item.k,
+    d: item.d || "",
+  });
 }
 for (let k in groups) $("group").add(new Option(k, k));
 function tiles() {
@@ -973,90 +993,12 @@ paper.ondrop = (e) => {
   let i = e.dataTransfer.getData("text/plain");
   if (/^\d+$/.test(i) && catalog[i]) addCard(catalog[i], ...coords(e));
 };
-function validate(d) {
-  const num = (v) => Number.isFinite(v) && Math.abs(v) < 1e7,
-    validId = (v) => typeof v === "string" && /^[a-z0-9]{1,24}$/.test(v),
-    color = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
-  if (!Array.isArray(d.nodes) || d.nodes.length > 5000) throw Error();
-  if (
-    Array.isArray(d.edges) &&
-    d.nodes.every((o) => Number.isInteger(o.k) && Number.isSafeInteger(o.id))
-  ) {
-    let v = empty();
-    for (let n of d.nodes)
-      v.nodes.push({
-        ...make("Component", n.x, n.y, 248, 112, n.t),
-        k: n.k,
-        d: n.d,
-        id: "n" + n.id,
-      });
-    for (let e of d.edges)
-      v.nodes.push({ ...make("Arrow", 0, 0), a: "n" + e.a, b: "n" + e.b });
-    d = v;
-  }
-  let ids = new Set(d.nodes.map((v) => v.id)),
-    targets = new Set(d.nodes.filter((o) => !stroke(o)).map((v) => v.id));
-  if (
-    typeof d.name !== "string" ||
-    typeof d.sketch !== "boolean" ||
-    ids.size !== d.nodes.length ||
-    ids.size > 5000
-  )
-    throw Error();
-  for (let v of d.nodes) {
-    if (
-      !validId(v.id) ||
-      ![...kinds.slice(2), "Component"].includes(v.kind) ||
-      ![v.x, v.y, v.w, v.h, v.angle, v.width, v.size, v.opacity].every(num) ||
-      v.size < 1 ||
-      v.size > 100 ||
-      (!wire(v) && (v.w <= 0 || v.h <= 0)) ||
-      !color(v.ink) ||
-      !(color(v.fill) || v.fill === "none") ||
-      typeof v.t !== "string" ||
-      v.t.length > 3000 ||
-      typeof v.d !== "string" ||
-      !Array.isArray(v.points) ||
-      v.points.length > 100000 ||
-      !v.points.every(
-        (p) => Array.isArray(p) && p.length === 2 && p.every(num),
-      ) ||
-      (v.kind === "Component" && !(Number.isInteger(v.k) && shapes[v.k])) ||
-      [v.a, v.b].some((a) => a != null && !targets.has(a))
-    )
-      throw Error();
-  }
-  return d;
-}
 $("open").onclick = () => {
   hide();
   $("file").click();
 };
-$("file").onchange = async (e) => {
-  try {
-    let file = e.target.files[0];
-    if (!file) return;
-    if (file.size > 15000000) throw Error();
-    let data = JSON.parse(await file.text()),
-      legacy = !!data.edges,
-      d = validate(data);
-    change(() => {
-      doc = d;
-      use("Select");
-      fit();
-    });
-    say(
-      legacy
-        ? "Imported layout. Use Component canvas for flow labels and playback."
-        : "Imported · Undo to revert",
-    );
-  } catch {
-    say("Choose a valid Draw Studio JSON file (up to 15 MB)");
-  } finally {
-    e.target.value = "";
-  }
-};
 function download(blob, ext) {
+  if (!DS.cfg.files) return;
   if (!blob) return say("Export failed");
   let a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1148,14 +1090,5 @@ onblur = () => {
   if (gesture) cancel();
 };
 onresize = draw;
-try {
-  let raw = localStorage.getItem(key);
-  if (raw) {
-    doc = validate(JSON.parse(raw));
-    $("status").textContent = "✓ Saved locally";
-  }
-} catch {
-  say("Could not restore local draft");
-}
 fit();
 refresh();

@@ -1,0 +1,89 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "k": 0,
+      "t": "Workspace",
+      "d": "Ask a question",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 1,
+      "k": 2,
+      "t": "Assistant",
+      "d": "Coordinate tools",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "k": 14,
+      "t": "Model",
+      "d": "Draft an answer",
+      "x": 640,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "k": 3,
+      "t": "Knowledge",
+      "d": "Curated documents",
+      "x": 0,
+      "y": 195
+    },
+    {
+      "id": 4,
+      "k": 4,
+      "t": "Search API",
+      "d": "Find matching facts",
+      "x": 320,
+      "y": 195
+    },
+    {
+      "id": 5,
+      "k": 5,
+      "t": "Index",
+      "d": "Retrieve passages",
+      "x": 640,
+      "y": 195
+    }
+  ],
+  "edges": [
+    {
+      "id": 100,
+      "a": 0,
+      "b": 1,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 101,
+      "a": 1,
+      "b": 2,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 102,
+      "a": 1,
+      "b": 4,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 103,
+      "a": 3,
+      "b": 4,
+      "t": "",
+      "rel": 3
+    },
+    {
+      "id": 104,
+      "a": 4,
+      "b": 5,
+      "t": "",
+      "rel": 0
+    }
+  ]
+}

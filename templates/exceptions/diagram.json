@@ -1,0 +1,81 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "k": 0,
+      "t": "Intake",
+      "d": "Receive a request",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 1,
+      "k": 13,
+      "t": "Complete?",
+      "d": "",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "k": 1,
+      "t": "Proceed",
+      "d": "Process the request",
+      "x": 650,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "k": 6,
+      "t": "Reviewer",
+      "d": "Resolve missing details",
+      "x": 320,
+      "y": 195
+    },
+    {
+      "id": 4,
+      "k": 8,
+      "t": "Final check",
+      "d": "Confirm the outcome",
+      "x": 650,
+      "y": 195
+    }
+  ],
+  "edges": [
+    {
+      "id": 100,
+      "a": 0,
+      "b": 1,
+      "t": "",
+      "rel": 0
+    },
+    {
+      "id": 101,
+      "a": 1,
+      "b": 2,
+      "t": "Yes",
+      "rel": 0
+    },
+    {
+      "id": 102,
+      "a": 1,
+      "b": 3,
+      "t": "No",
+      "rel": 5
+    },
+    {
+      "id": 103,
+      "a": 3,
+      "b": 4,
+      "t": "",
+      "rel": 4
+    },
+    {
+      "id": 104,
+      "a": 4,
+      "b": 2,
+      "t": "",
+      "rel": 1
+    }
+  ]
+}

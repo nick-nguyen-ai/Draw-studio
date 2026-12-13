@@ -23,21 +23,21 @@ gh repo view "$DRAW_STUDIO_REPO" --json nameWithOwner,visibility,defaultBranchRe
 gh repo clone "$DRAW_STUDIO_REPO" "$TEMP_DIR/studio" -- --depth=1
 cd "$TEMP_DIR/studio"
 git switch -c "templates/$SLUG-$SUFFIX"
-python3 -I tools/diagrams.py prepare "$SOURCE" "$SLUG" --title "$TITLE" --summary "$SUMMARY" --category "$CATEGORY"
+python3 -I tools/diagrams.py prepare "$SOURCE" "$SLUG" --owner "$OWNER" --title "$TITLE" --summary "$SUMMARY" --category "$CATEGORY"
 python3 -I tools/diagrams.py check
 python3 -I tools/diagrams.py test
 ```
 
-Use a unique short SUFFIX. Check each exit status and stop on failure. Confirm the target uses main and has the expected validator. If the tools are absent, report that the destination needs the contribution workflow. When cloning is unavailable, use an approved connector to materialise the trusted validator and existing templates in an isolated directory. If offline, prepare locally with a previously reviewed snapshot and state that remote checks are pending.
+Set OWNER to a confirmed lowercase kebab-case contributor ID and ENTRY to shared-draws/individuals/$OWNER/$SLUG. For a team add --team and use shared-draws/teams/$OWNER/$SLUG. For a curated example omit --owner and use templates/$SLUG. Check that the target supports the selected path before writing. Use a unique short SUFFIX. Check each exit status and stop on failure. Confirm the target uses main and has the expected validator. If the tools are absent, report that the destination needs the contribution workflow. When cloning is unavailable, use an approved connector to materialise the trusted validator and existing templates in an isolated directory. If offline, prepare locally with a previously reviewed snapshot and state that remote checks are pending.
 
 ## Review and submit
 
 - Open the prepared diagram in the matching approved local editor if available. Check fit, connections, contrast, clipped text and whether the example can be reused without project-specific knowledge. Report any skipped checks. Run the same checker after every edit.
-- Stage only templates/SLUG/meta.json and templates/SLUG/diagram.json. Inspect the staged diff and confirm exactly these paths. For a preparation-only request, return the two files locally without publishing. Keep the output available until delivered.
+- Stage only $ENTRY/meta.json and $ENTRY/diagram.json. Inspect the staged diff and confirm exactly these paths. For a preparation-only request, return the two files locally without publishing. Keep the output available until delivered.
 - Submit only when the user authorised the diagram and destination for sharing. Where branch writes are permitted, use the following from the temporary checkout after successful validation.
 
 ```sh
-git add -- "templates/$SLUG/meta.json" "templates/$SLUG/diagram.json"
+git add -- "$ENTRY/meta.json" "$ENTRY/diagram.json"
 git diff --cached --check
 git diff --cached --name-only
 git diff --cached

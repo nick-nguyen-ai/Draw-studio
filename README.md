@@ -1,15 +1,29 @@
-# Draw Studio
+# Draw Studio 2
 
-[Try the blank canvas](https://nick-nguyen-ai.github.io/Draw-studio/) · [Try the component editor](https://nick-nguyen-ai.github.io/Draw-studio/components.html) · [Internal adoption guide](#internal-adoption-guide) · [Coding agent brief](#coding-agent-brief) · [Project component design](#design-guide-for-project-components)
+A browser workspace for sketching, reusing diagrams and presenting a workflow. Start from a blank board, a component board or a template. See the [20-feature walkthrough](TESTING.md) and [contribution guide](CONTRIBUTING.md).
 
-**Use synthetic examples on the public demo.** Keep internal diagrams, project names, configuration and changes in your approved environment. The public website is not required to run the software internally.
+**Keep the public demo synthetic.** Use an approved internal host and repository for internal work. No backend, remote fonts, analytics, AI endpoint or runtime package installation is required.
 
-## Using the editors
+## Run the branch
 
-- **Blank canvas** — Pick a tool and click to place it or drag to size it. Hold Shift for a square or circle. Double-click a shape to edit its label. Drag an arrow between two objects to connect them. Try **Clean** and **Sketch** on the same board. **Components** adds presets without leaving the board.
-- **Navigation and editing** — Hold Space and drag to pan, scroll to zoom and press F to fit. Drag across empty space or Shift-click to select several objects. Use Ctrl or Cmd with G to group, Shift + G to ungroup, D to duplicate and Z to undo. Press Escape to return to selection. Open **?** for more shortcuts.
-- **Component canvas** — Open the Draw Studio menu and choose **Component canvas**. Use **Create component** to customise a role. Choose **Connect**, select two blocks and edit the line to change the relationship. **Play** illustrates direction only. **View original** previews the example. **Back to draft** restores edits.
-- **Saving** — Each editor has one separate browser draft. Switching editors does not transfer the open document. Export JSON for an editable copy before replacing a draft. PNG is a snapshot. Blank canvas also exports SVG. See [document compatibility](#document-compatibility) before moving data between editors.
+From the repository root with Python 3.10 or newer, run the following. On Windows use `py -3` in place of `python3`.
+
+```sh
+python3 -I tools/diagrams.py test
+python3 -I tools/test_catalog.py
+python3 -I tools/build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [the local workspace](http://127.0.0.1:8000/). The build replaces the generated dist folder. Serve that folder over HTTP so catalogue requests work. No local server is needed once hosted.
+
+## Release control
+
+For personal testing every tool is enabled. To introduce three features first, demonstrate **Templates**, **Use a copy** and **Export**. You can leave everything else discoverable. For a smaller menu edit `config.js` before building. For example `features: ["libraries", "history", "export"]` keeps the core editors and enables libraries, checkpoints and advanced export. Community, code, prompt, share, present and arrange are independent options. Core controls remain available. These are presentation switches. Never distribute restricted data hidden by a switch.
+
+Before merging into a branch served directly by Pages, switch publishing to a reviewed artifact pipeline. Serving the source root skips generation of catalog.json. For GitHub Pages choose GitHub Actions as the source when ready, review the workflow actions and dispatch **Publish Draw Studio V2** on main. Leave AUTO_PUBLISH_V2 unset for manual releases. Set the repository variable to true only to publish automatically after main updates. A different static host can copy dist as a unit. Preserve the previous distribution for rollback.
+
+The V2 branch incorporates the contribution baseline. If the target already has that baseline and enforces data-only PRs, land the compatible tools and UI first and then a separate catalogue change. Preserve existing rules and resolve any newer target changes before merging.
 
 # Internal adoption guide
 
@@ -50,9 +64,9 @@ in this README. Reuse existing roles and verify both editors.
    add a host tab and a persistent editor frame as shown in section 3.3. Preserve
    the current host framework and the existing diagram formats.
 3. Keep the existing header and navigation. Add a child route or tab, never a second homepage. Verify tab switching, deep links, Back, Forward, project changes and sign-out. Work on a private branch. Reproduce the unchanged baseline with synthetic
-   fixtures. Then implement a restricted pilot using steps 3–5. Prefer
+   fixtures. Then implement a restricted integration using steps 3–5. Prefer
    existing internal services. Do not introduce a backend, CDN, analytics,
-   agent framework or package manager solely for this pilot.
+   agent framework or package manager solely for this integration.
 4. Default both editors to memory-only and disable file exchange if policy
    is unknown. Tell the user before they start drawing if work will be lost.
    Apply restrictions to every action and shortcut. Never weaken host
@@ -83,80 +97,9 @@ If a decision is missing, continue the parts that can be tested locally with syn
 
 ## 2. Acquire and reproduce the baseline
 
-### Source intake
+Pin a reviewed revision in the destination. Follow Run the branch above, inspect dist and record its digest. Deploy only generated runtime assets. Do not expose repository workflows, tests, temporary files or authoring tools through the application route.
 
-1. Use an approved mirror, reviewed archive or permitted repository checkout. If external Git access is blocked, use the organisation’s source intake process. The build and running app need no connection to GitHub.
-2. Record the upstream URL, reviewed revision, date, reviewer and any licence or ownership decision in the private project. The reference code for this guide is [revision 6a598eca](https://github.com/nick-nguyen-ai/Draw-studio/tree/6a598eca1f0fc75b19b1f60bfb0a535df62415d6). That revision predates this README update. No licence file was included in that snapshot. Confirm reuse rights with the owner through your normal process.
-3. Inspect the source before running it. Keep the destination repository private. Copy only the runtime files below. Exclude Git history, personal settings, exported boards and credentials. Check `git remote -v` locally before pushing any changes. Do not attach an internal checkout to the public repository as a writable remote.
-4. Compare the unmodified files with the digest list below. Hashes establish byte equality to the listed snapshot. They do not establish approval or trust. If a digest differs, inspect the diff and record whether it is a different revision or line-ending conversion. Keep downstream changes as separate commits.
-
-### Runtime source map
-
-| File | Purpose | What to preserve |
-| --- | --- | --- |
-| `index.html` | Blank board, toolbars, dialogs, file picker and link to the component editor | Element IDs, relative URLs and script order |
-| `canvas.css` | Blank editor layout, grid, panels and responsive toolbar | Full viewport and touch behaviour |
-| `canvas.js` | Blank board model, drawing, history, selection, components, import and export | `make`, `render`, `art`, `draw`, `validate`, `save` and file handlers |
-| `components.html` | Original editor, embedded styles, inline editor logic, sample, storage, import and PNG | Extract inline code for a restrictive host. Retain its position in the load order. |
-| `controls.js` | Catalogue, custom role builder, component and design-system downloads, flow playback | Depends on the component editor globals |
-| `theme.css` | Component editor styling | Load after the original base styles |
-| `system.js` | Tokens, role families, catalogue, SVG art, ports and connector definitions | Shared by both editors. Keep numeric identifiers stable. |
-
-Both pages use **classic scripts**. The blank page loads `system.js` then `canvas.js`. The component page loads `system.js`, its embedded editor logic, then `controls.js`. The editor supplies helpers such as `txt` and `esc` to shared drawing functions. Keep scripts in order after the markup. Do not add `async`, switch individual scripts to modules or concatenate both editors into one global scope without refactoring their dependencies.
-
-<details>
-<summary>Reference SHA-256 digests for the seven original runtime files</summary>
-
-```text
-11a5046249e8191f1827f8771ee5134fb22f9d7cef84eac54e23ef2e56b7b749  canvas.js
-9e4352379a8d7456206af44dd577bf9430c01b8e84e828940abf8be49af1ea27  controls.js
-c1c611f3a983d29a8eac32d51e77fc2d1ac5dedeaacfc2d57d99bb145da4f85b  system.js
-be3bbce836f0f54c23f005fb3d0e79701ac7795b95e142c005934974ca3b79ac  canvas.css
-af64f89e92b137359f9f3af4bd4ff66b3ba20eb3aa728a69435697dd1a4a8b50  theme.css
-4d424f62128a2d0ce797791e618fe2a920bc8cb853255f924b28aeda6e44ad24  components.html
-b839dcefb33c1ed6217868ec1eb3061535fe370b9c747db7ed7e2a5b6f1236ba  index.html
-```
-
-</details>
-
-### Local smoke test on a managed Windows laptop
-
-Use the following in PowerShell from the reviewed source directory. It stages a fresh directory under the OS temporary path and serves only the seven files. Substitute your approved static server if Python is unavailable. No npm install, bundler or database is needed.
-
-```powershell
-$ErrorActionPreference = 'Stop'
-$source = (Get-Location).Path
-$stage = Join-Path ([System.IO.Path]::GetTempPath()) ("draw-studio-" + [guid]::NewGuid())
-$web = Join-Path $stage 'draw-studio'
-New-Item -ItemType Directory -Path $web -Force | Out-Null
-$files = @('index.html','canvas.css','canvas.js','system.js',
-           'components.html','theme.css','controls.js')
-foreach ($name in $files) {
-    $path = Join-Path $source $name
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $name" }
-    Get-FileHash -Algorithm SHA256 -LiteralPath $path
-    Copy-Item -LiteralPath $path -Destination $web
-}
-py -3 -m http.server 8000 --bind 127.0.0.1 --directory $stage
-```
-
-Equivalent shell commands for Linux, macOS or an approved development container, from the source directory:
-
-```sh
-set -eu
-stage="$(mktemp -d)"
-mkdir "$stage/draw-studio"
-for name in index.html canvas.css canvas.js system.js components.html theme.css controls.js
-do
-  test -f "$name"
-  cp "$name" "$stage/draw-studio/"
-done
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$stage"
-```
-
-Open [the local blank board](http://127.0.0.1:8000/draw-studio/) and [the local component editor](http://127.0.0.1:8000/draw-studio/components.html). Stop the server with Ctrl+C. This server is for local verification only. If port 8000 is occupied, use another approved port and update both URLs.
-
-On the unchanged build, use **Try an example**, move a connected block, toggle styles and reopen the page. Check that the separate component editor opens and shows its own example. In a clean test profile, inspect Network and Console. Expect local HTML, CSS and JavaScript. SVG namespace strings such as `http://www.w3.org/2000/svg` are identifiers, not a dependency to download. Record any unexpected origin, failed asset or script error.
+The workspace uses index.html, home.js and studio.css. Both classic-script editors load config.js, system.js, studio.js and extras.js. Blank uses blank.html with canvas.js and canvas.css. Components uses components.html with controls.js and theme.css. The build generates catalog.json and copies the native diagram for each accepted entry. Keep all paths together and use the same release for every asset.
 
 ## 3. Add Draw Studio to an existing page
 
@@ -182,13 +125,13 @@ Do not create a second portal, a second navigation bar or a second sign-in flow.
 | --- | --- |
 | Existing project overview | `/projects/demo/overview` |
 | New route in the same host layout | `/projects/demo/draw-studio` |
-| Blank editor document inside that route | `/tools/draw-studio/index.html` |
+| Workspace inside that route | `/tools/draw-studio/index.html` |
 | Component editor document, opened inside the same frame | `/tools/draw-studio/components.html` |
 
 The names above are placeholders. In a nested deployment derive the base path from the host’s route or asset helper. **Do not set the iframe source to the host subpage itself.** That creates recursive nesting. Never load the public GitHub Pages demo into an internal portal.
 
 1. Find how a neighbouring page such as Resources is registered. Identify its navigation array, route module, layout slot, access check, feature toggle and tests. Trace one deep link from the server to the final rendered view.
-2. Copy the seven files together into the host’s static asset directory under `draw-studio/` or use a reviewed internal static origin. Configure the build to copy them unchanged. Add any new files created during hardening. Keep both HTML documents separate from the host’s entry point.
+2. Copy the contents of dist together into the host’s static asset directory under `draw-studio/` or use a reviewed internal static origin. Configure the build to copy them unchanged. Add any new files created during hardening. Keep both HTML documents separate from the host’s entry point.
 3. Protect both the host route and the underlying static resource paths with existing identity and access controls. Hiding the tab alone is insufficient. Apply the host’s permission check before loading the editor.
 4. Register the subpage beside its siblings, inside the parent layout. Reserve the static asset prefix **before** the SPA catch-all. Let a hard refresh of the host subpage load the host router. A request for `canvas.js` must return JavaScript, not the host HTML. A missing asset should return 404.
 5. Give the editor the available content area below the header. Set `min-height: 0` on flex/grid ancestors, give the panel a definite height and let the iframe fill it. Leave the host’s global body styles alone. Avoid a hard-coded header height when the top navigation can wrap.
@@ -197,7 +140,7 @@ The names above are placeholders. In a nested deployment derive the base path fr
 
 ### 3.3 Working plain HTML example
 
-This example runs under a path prefix with no extra packages. Create these three files in a **temporary host directory**. Put the seven runtime files under its `draw-studio/` child directory. If you ran step 2, the temporary host directory is `$stage`. Leave the server running and open [the example homepage](http://127.0.0.1:8000/home.html). The URL [home.html?view=studio](http://127.0.0.1:8000/home.html?view=studio) opens directly in the editor.
+This example runs under a path prefix with no extra packages. Create these three files in a **temporary host directory**. Put the contents of dist under its `draw-studio/` child directory. If you ran step 2, the temporary host directory is `$stage`. Leave the server running and open [the example homepage](http://127.0.0.1:8000/home.html). The URL [home.html?view=studio](http://127.0.0.1:8000/home.html?view=studio) opens directly in the editor.
 
 This example uses navigation links and `aria-current` because each view has an address and supports Back and Forward. If the host uses a tab widget, reuse its keyboard and focus handling instead. The local harness demonstrates layout and navigation only. It uses the upstream editor defaults and has no authentication.
 
@@ -346,7 +289,7 @@ The original keys are shared across paths on the same origin. Embedding the same
 | Hard refresh or editor switch | The document is recreated. Memory-only work can be lost. Warn before voluntary navigation or add approved persistence. |
 | Two people open the same project | Separate drafts by default. Shared editing requires a separately designed storage and authorisation service. |
 
-For the first pilot, disable both legacy storage reads and writes as described in step 4. If adding persistence, scope by environment, tenant where applicable, opaque user ID, workspace type and ID, editor, version and board ID. Never use a display name or a query parameter as proof of access. The current application does not implement this context bridge.
+For shared machines, disable both legacy storage reads and writes as described in step 4. If adding persistence, scope by environment, tenant where applicable, opaque user ID, workspace type and ID, editor, version and board ID. Never use a display name or a query parameter as proof of access. The current application does not implement this context bridge.
 
 No cross-window protocol is required just to display the editor. If adding unsaved-change reporting or host-driven save, define a minimal versioned contract such as `studio.ready` and `studio.dirtyChanged` with a Boolean flag. Verify the sender window, exact expected origin and payload shape on receipt. Send only to the configured target origin. Remove listeners on teardown. Do not pass credentials, board content or arbitrary navigation commands through the URL. If readiness cannot be verified, show an actionable error. An iframe load event alone is not proof the correct editor or session loaded.
 
@@ -362,51 +305,22 @@ No cross-window protocol is required just to display the editor. If adding unsav
 
 ### Current data flow
 
-The browser requests static assets, then edits a JavaScript object in memory. Rendering creates SVG in the page. Saved drafts go to browser storage. File import reads a file selected on the device. Download handlers create local files from the model or drawing. This snapshot has no application API that uploads the board. The internal host, browser extensions, injected scripts, telemetry and managed device controls can change the effective data flow. Verify it again after integration.
+Controls live in config.js. Set local to false for memory-only use, files to false to hide file exchange, and remove prompt, code and share from features when handoff is inappropriate. Check clipboard, print, browser navigation, shortcuts and host policies independently. Warn about loss before the user begins. The app has no access-control service.
 
-| Surface | Blank editor | Component editor |
-| --- | --- | --- |
-| Active state | `doc` and undo/redo snapshots | `model`, `base`, preview and history |
-| Persistent draft | `draw-studio-blank-v2` in `canvas.js` | `draw-studio-v1` in `components.html` |
-| Restore | Startup reads storage and calls `validate` | Startup parses storage directly. Apply the same validation used for file import before rendering. |
-| File picker | `file.onchange` via the element with ID `file` | Handler in `components.html` |
-| Downloads | JSON, PNG, SVG and Ctrl/Cmd + S | JSON, PNG, component specification and design-system JSON via `controls.js` |
-| Additional inputs | Labels, settings, component drop and keyboard actions | Component properties, role builder, link types and labels |
+Personal boards are stored by origin, path, scope and random board ID. They are subject to browser quota, clearing and eviction. Do not rely on browser storage for durable retention. Change the scope only with a migration plan. Disable local storage if the same device or host path is shared across identities. Direct editor routes without query parameters can read legacy unscoped drafts when local is enabled. Remove those legacy reads before a multi-user deployment. No cross-device sync, automatic upload or simultaneous editing is provided.
 
-### Implement a restricted pilot profile
-
-The following interface is a **proposed change**. These flags do not exist upstream. Adapt it to the internal configuration conventions. Browser flags control user experience and are not an authorisation boundary.
-
-```js
-// Example internal configuration. No secrets or identity tokens.
-const studioPolicy = Object.freeze({
-  draftMode: "memory",
-  allowJsonImport: false,
-  allowJsonExport: false,
-  allowPngExport: false,
-  allowSvgExport: false,
-  allowDesignExport: false
-})
-```
-
-1. **Centralise policy.** Read reviewed configuration before either editor initialises. Use restrictive defaults if missing or invalid. Do not allow query strings, documents or stored browser preferences to override restrictions.
-2. **Use a shared draft adapter.** Introduce `load(editor)`, `save(editor, document)` and `clear(editor)`. Replace direct reads and writes in blank `save()` and startup, component `persist()` and startup. In memory mode, skip all persistent reads and writes, including older keys. Keep undo/redo in the active tab. Do not silently delete existing user drafts during a migration.
-3. **Make loss visible.** In memory mode display “Session only — closing or refreshing loses this board”. Remove local-save claims in both editors, status text, Help, import messages and reset confirmation. Warn before leaving a changed board, including switching editors, because navigation replaces the document. Test browser back, reload and sign-out. Avoid promising recovery after a tab closes.
-4. **Guard actions as well as buttons.** Check policy before reading a file, generating an image, serialising a download or triggering a keyboard shortcut. Cover the blank export menu, hidden file inputs, Ctrl/Cmd + S, both `download` helpers and the `spec` and `downloadSystem` actions. Treat component/system files as separate export actions. Show a clear explanation when an action is unavailable.
-5. **If local persistence is permitted**, use a dedicated origin and a scoped draft namespace for environment, app version, editor and user context. A key prefix is only a naming convention. Agree expiry and explicit clearing, handle quota failure, validate restored values and avoid stale drafts after sign-out or account switching. Clear only app-owned keys, never all storage on a shared origin. Handle multiple tabs to avoid silent overwrites.
-6. **Keep sensitive content out of diagnostics.** Exclude diagram titles, labels, freehand data, filenames, JSON, SVG, screenshots, form fields and board contents from analytics, session replay, crash reports, URLs and CI logs. Inspect shared host tooling as well as application code. Capture approved operational metadata only.
-7. **Do not promise download prevention from JavaScript alone.** Use the organisation’s approved device and data-handling controls for any stronger boundary. Decide how screenshots, printing, clipboard actions and local files should be treated.
+Both editors validate the native document before restore or import. My boards records can be duplicated or deleted. Download a Board backup for a page with presentation views or native JSON for contribution. Linked pages, personal packs, favourites and checkpoints are separate local records.
 
 ### Document compatibility
 
 | Source | Blank canvas | Component canvas |
 | --- | --- | --- |
 | Blank JSON | Editable native format. Includes `name`, `sketch` and `nodes`. Lines and arrows are nodes. | No native blank-board importer |
-| Component diagram JSON | Converts compatible numeric component IDs to string IDs and edges to plain arrows. Relationship types, labels and animation semantics are lost. Retain the original file. | Native `nodes` and `edges` format. Use this editor for typed relationships. |
+| Component diagram JSON | Use the component editor for this file. | Native `nodes` and `edges` format. Use this editor for typed relationships. |
 | Component or system specification | Treat as a catalogue artefact unless explicitly validated as a diagram | A component specification can represent a one-node diagram. A full design-system export is not a diagram. |
 | PNG or SVG | Visual output only | Visual output only |
 
-For a synthetic test, save the following as `sample-components.json` in a **test** directory. Use only where local file import is enabled. In the component editor expect two blocks and a labelled edge. In the blank editor expect the same two blocks joined by an unlabelled arrow.
+For a synthetic test, save the following as `sample-components.json` in a **test** directory. Use only where local file import is enabled. In the component editor expect two blocks and a labelled edge. The blank editor should direct you to the component editor and preserve existing work.
 
 ```json
 {
@@ -554,23 +468,7 @@ catalog.push(...projectPresets.map(({ k, t, d }) => ({ group: projectGroup, k, t
 
 The example deliberately rejects labels that would be shortened, so the author must resolve them before release. Run the checks in CI before publishing. This snippet is for a trusted, source-controlled list. Avoid loading a remote catalogue during page startup. For many projects, keep each private list in its own reviewed data file and compile or load only the permitted catalogue before the editor starts. Do not bundle restricted names into a shared client and rely on filtering to hide them.
 
-**Preserve descriptions in both editors.** In `canvas.js`, change the final insertion inside `addCard(item, x, y)` to the following. Preserve the existing positioning loop. Both click and drop call this function. In the original component editor, `add` already copies `item.d`.
-
-```js
-insert({
-  ...make("Component", x, y, 248, 112, item.t),
-  k: item.k,
-  d: item.d ?? ""
-})
-```
-
-**Render titles as text.** In `components.html`, or the extracted `component-editor.js`, find `tile(item)`. The original app appends `t` directly to SVG markup. Replace only that assignment with these statements. Keep the existing append and pointer handlers. The blank palette already escapes its title.
-
-```js
-b.innerHTML = '<svg width="46" height="27" viewBox="-130 -65 260 130">' +
-  shapeArt(k, false, true) + '</svg>'
-b.append(document.createTextNode(t))
-```
+**Preserve descriptions in both editors.** Keep the existing detail assignment in addCard and the text node insertion in tile. Regression-test both click and drag with a nonempty detail and plain-text angle brackets.
 
 Do not accept HTML, SVG paths, colours, fonts, icon URLs, scripts or CSS from the preset list. The current document stores copies of the role, title and detail. A catalogue rename affects newly inserted cards. It does not rename existing user diagrams. Avoid silently overwriting user edits.
 
@@ -664,7 +562,7 @@ Use the internal project’s existing browser test runner if available. Keep tes
 | A frame is refused or keeps asking for login | Check both frame policies, framing headers and the identity redirect chain. Use the host-supported login flow. |
 | Every tab change resets zoom or history | Check whether the router remounts the component, reassigns the URL or replaces the iframe key. |
 | A board from another project appears | Stop the trial with real data. Check startup reads, shared keys, context teardown and browser history restoration. |
-| Component labels disappear on import | Open the original component JSON in the component editor. Blank conversion does not preserve relationship labels. |
+| Component labels disappear on import | Open the original component JSON in the component editor. Blank imports are kept separate. |
 | PNG works locally but fails on the internal page | Check the approved image policy, browser download controls and frame restrictions. Keep export disabled until resolved. |
 
 ### When the scope grows

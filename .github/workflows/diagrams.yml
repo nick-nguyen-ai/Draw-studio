@@ -28,3 +28,6 @@ jobs:
           fi
           python3 -I tools/diagrams.py check
           python3 -I tools/diagrams.py test
+          python3 -I tools/test_catalog.py
+          python3 -I tools/build.py
+          for f in dist/*.js; do node --check "$f"; done

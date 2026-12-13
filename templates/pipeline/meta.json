@@ -1,0 +1,7 @@
+{
+  "title": "Data pipeline",
+  "summary": "Follow data from collection to a quality check.",
+  "category": "data",
+  "version": 1,
+  "editor": "component"
+}

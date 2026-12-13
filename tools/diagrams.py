@@ -30,7 +30,7 @@ def text(value, limit, allow_empty=False):
     require(type(value) is str and len(value.encode("utf-16-le")) <= 2 * limit,
             f"expected text up to {limit} UTF-16 units")
     require(allow_empty or value.strip(), "empty label")
-    require(not re.search(r"[\x00-\x08\x0b-\x1f]|<\s*/?[a-zA-Z]|(?:https?|javascript|data):", value, re.I),
+    require(not re.search(r"[\x00-\x08\x0b-\x1f]|<\s*/?[a-zA-Z][^<>]*>|\b(?:https?://|javascript:|data:[a-z]+/)", value, re.I),
             "remove control characters, markup or URLs")
 
 
@@ -67,14 +67,14 @@ def blank(o):
     require(k in KINDS, "unknown shape")
     wire = k in ("Line", "Arrow")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" a b" if wire else ""))
+           "group lock dash" + (" a b elbow" if wire else ""))
     for field in ("w", "h", "angle", "size", "width", "opacity"):
         require(number(o[field]), f"invalid {field}")
     require(wire or min(o["w"], o["h"]) > 0, "non-positive size")
     require(0.1 <= o["opacity"] <= 1 and 1 <= o["size"] <= 100, "invalid opacity or size")
     require(o["width"] in (1, 2, 4, 7), "unsupported stroke")
     require(o["font"] in ("Sans", "Serif", "Mono", "Hand"), "unsupported font")
-    for field in ("lock", "dash"):
+    for field in ("lock", "dash", "elbow"):
         require(type(o.get(field, False)) is bool, f"invalid {field}")
     require(o.get("group") is None or valid_id(o["group"], False), "invalid group")
     for field in ("fill", "ink"):
@@ -151,23 +151,35 @@ def validate_entry(slug, meta, doc):
     require(validate(doc) == meta["editor"], "incorrect editor")
 
 
+def entries():
+    yield from sorted(ROOT.iterdir())
+    community = Path("shared-draws")
+    require(not community.is_symlink(), "symlink at community root")
+    if community.exists():
+        for section in sorted(community.iterdir()):
+            require(not section.is_symlink() and section.is_dir() and section.name in ("teams", "individuals"), "invalid collection")
+            for owner in sorted(section.iterdir()):
+                require(not owner.is_symlink() and owner.is_dir() and len(owner.name)<=64 and re.fullmatch(SLUG,owner.name), "invalid owner path")
+                yield from sorted(owner.iterdir())
+
+
 def check(base=None):
     if base:
         files = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD"]).split(b"\0")
         paths = [p for p in files if p]
-        if any(p.lower().startswith(b"templates/") for p in paths):
-            require(all(p.startswith(b"templates/") for p in paths),
+        if any(p.lower().startswith((b"templates/",b"shared-draws/")) for p in paths):
+            require(all(p.startswith((b"templates/",b"shared-draws/")) for p in paths),
                     "submit template data separately from code or rule changes")
     require(ROOT.is_dir() and not ROOT.is_symlink(), "missing regular templates directory")
     titles = set()
-    for index, directory in enumerate(sorted(ROOT.iterdir()), 1):
+    for index, directory in enumerate(entries(), 1):
         try:
             require(directory.is_dir() and not directory.is_symlink(), "expected a template folder")
             require({p.name for p in directory.iterdir()} == {"meta.json", "diagram.json"},
                     "expected exactly meta.json and diagram.json")
             meta = read(directory / "meta.json", 4096)
             validate_entry(directory.name, meta, read(directory / "diagram.json"))
-            title = " ".join(meta["title"].casefold().split())
+            title = (directory.parent, " ".join(meta["title"].casefold().split()))
             require(title not in titles, "duplicate template title")
             titles.add(title)
         except ValueError as exc:
@@ -183,10 +195,16 @@ def prepare(args):
     meta = dict(version=1, title=args.title, summary=args.summary, category=args.category, editor=validate(doc))
     validate_entry(args.slug, meta, doc)
     titles = check()
-    require(" ".join(meta["title"].casefold().split()) not in titles, "duplicate template title")
-    target = ROOT / args.slug
+    parent = ROOT
+    if args.owner:
+        require(len(args.owner)<=64 and re.fullmatch(SLUG, args.owner),"invalid owner")
+        parent = Path("shared-draws", "teams" if args.team else "individuals", args.owner)
+    require(not args.team or args.owner, "team requires owner")
+    require((parent," ".join(meta["title"].casefold().split())) not in titles, "duplicate template title")
+    target = parent / args.slug
+    parent.mkdir(parents=True,exist_ok=True)
     require(not target.exists(), "template ID already exists")
-    with TemporaryDirectory(dir=ROOT) as tmp:
+    with TemporaryDirectory(dir=parent) as tmp:
         for name, data in [("meta", meta), ("diagram", doc)]:
             path = Path(tmp, name + ".json")
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
@@ -201,6 +219,8 @@ def test():
     shape = dict(id="r", kind="Rectangle", x=0, y=0, w=100, h=100, t="", d="", angle=0,
                  ink="#282934", fill="none", size=18, width=2, opacity=1, font="Sans", points=[])
     board = dict(name="Test", sketch=False, nodes=[shape])
+    for label in ["Raw data: CSV","Metadata: owner","Score < Limit","a<b"]:
+        text(label,24)
     validate(base)
     validate(board)
     invalid = [dict(base, nodes=[node, node]), dict(base, edges=[dict(id=2,a=1,b=3,t="")]),
@@ -226,6 +246,8 @@ if __name__ == "__main__":
     cmd = commands.add_parser("prepare")
     cmd.add_argument("source", type=Path)
     cmd.add_argument("slug")
+    cmd.add_argument("--owner")
+    cmd.add_argument("--team",action="store_true")
     cmd.add_argument("--title", required=True)
     cmd.add_argument("--summary", required=True)
     cmd.add_argument("--category", choices=CATEGORIES, required=True)
