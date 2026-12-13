@@ -1,4 +1,4 @@
-# Draw Studio 2
+# SketchPad 2
 
 A browser workspace for sketching, reusing diagrams and presenting a workflow. Start from a blank board, a component board or a template. See the [20-feature walkthrough](TESTING.md) and [contribution guide](CONTRIBUTING.md).
 
@@ -23,17 +23,17 @@ For personal testing every tool is enabled. To introduce three features first, d
 
 The public site uses branch-based Pages with a generated catalog.json at the root. After accepting template changes, run the build and copy dist/catalog.json to catalog.json in a separate maintenance commit to refresh the gallery. Keep tracked files public-safe. For an internal installation, serve only dist.
 
-To migrate to artifact-based releases, switch hosting first. For GitHub Pages choose GitHub Actions as the source when ready, review the workflow actions and dispatch **Publish Draw Studio V2** on main. Leave AUTO_PUBLISH_V2 unset for manual releases. Set the repository variable to true only to publish automatically after main updates. A different static host can copy dist as a unit. Preserve the previous distribution for rollback.
+To migrate to artifact-based releases, switch hosting first. For GitHub Pages choose GitHub Actions as the source when ready, review the workflow actions and dispatch **Publish SketchPad V2** on main. Leave AUTO_PUBLISH_V2 unset for manual releases. Set the repository variable to true only to publish automatically after main updates. A different static host can copy dist as a unit. Preserve the previous distribution for rollback.
 
 The V2 branch incorporates the contribution baseline. If the target already has that baseline and enforces data-only PRs, land the compatible tools and UI first and then a separate catalogue change. Preserve existing rules and resolve any newer target changes before merging.
 
 # Internal adoption guide
 
-**Recommended first delivery:** add **Draw Studio** as a top navigation tab inside an existing personal, group, team or project page. Keep the current site header and render the editor in the content area below it. Keep the two editors and shared component catalogue. Start with synthetic data and one in-memory board per user and context in each editor. Enable storage, imports and downloads individually when their handling is agreed. The code in this repository still has local saving, import and download enabled.
+**Recommended first delivery:** add **SketchPad** as a top navigation tab inside an existing personal, group, team or project page. Keep the current site header and render the editor in the content area below it. Keep the two editors and shared component catalogue. Start with synthetic data and one in-memory board per user and context in each editor. Enable storage, imports and downloads individually when their handling is agreed. The code in this repository still has local saving, import and download enabled.
 
 An employee can open the same application as a colleague without sharing the same board. This repository contains no identity service, permissions engine, document database, sync server, AI service or live co-editing. If a workshop needs only one facilitator, screen sharing can cover the first trial.
 
-**Integrating into an existing site?** Go to [step 3](#3-add-draw-studio-to-an-existing-page) for a complete HTML, CSS and JavaScript example, a React layout pattern, route mapping and project-switch behaviour.
+**Integrating into an existing site?** Go to [step 3](#3-add-sketchpad-to-an-existing-page) for a complete HTML, CSS and JavaScript example, a React layout pattern, route mapping and project-switch behaviour.
 
 ### Where to start
 
@@ -49,7 +49,7 @@ An employee can open the same application as a colleague without sharing the sam
 Copy this block into the coding agent on the managed device. Give it the reviewed source files and the destination project workspace. The README alone does not contain the application.
 
 ```text
-Adopt Draw Studio in the current internal project using the attached or
+Adopt SketchPad in the current internal project using the attached or
 approved local source snapshot. Read the internal repository instructions
 and this README first. Work only in the internal workspace. Do not send
 code, logs, diagrams or configuration upstream. Do not use the public
@@ -103,9 +103,9 @@ Pin a reviewed revision in the destination. Follow Run the branch above, inspect
 
 The workspace uses index.html, home.js and studio.css. Both classic-script editors load config.js, system.js, studio.js and extras.js. Blank uses blank.html with canvas.js and canvas.css. Components uses components.html with controls.js and theme.css. The build generates catalog.json and copies the native diagram for each accepted entry. Keep all paths together and use the same release for every asset.
 
-## 3. Add Draw Studio to an existing page
+## 3. Add SketchPad to an existing page
 
-**Target experience** — Someone opens a team homepage, clicks **Draw Studio** beside Overview and Resources, and starts drawing below the existing header. The host keeps its logo, account menu, project selector, breadcrumbs and active navigation. Switching back to Overview and returning to Draw Studio should keep the same in-progress board for that user and context.
+**Target experience** — Someone opens a team homepage, clicks **SketchPad** beside Overview and Resources, and starts drawing below the existing header. The host keeps its logo, account menu, project selector, breadcrumbs and active navigation. Switching back to Overview and returning to SketchPad should keep the same in-progress board for that user and context.
 
 For the current code, use **a host-owned subpage with an embedded internal editor** when framing is allowed. The editor has its own document so its global CSS, IDs, keyboard shortcuts and viewport calculations do not take over the homepage. The host provides the navigation and determines access. Users need no separate bookmark or new browser tab. An iframe isolates layout and event handling. A same-origin iframe does **not** provide a security boundary.
 
@@ -113,9 +113,9 @@ For the current code, use **a host-owned subpage with an embedded internal edito
 
 | Existing site | Add to its top navigation | What the selected page should render |
 | --- | --- | --- |
-| Personal homepage | Overview · Projects · **Draw Studio** | Personal workspace. Resolve the signed-in user before restoring anything. |
-| Group or team page | Home · People · Resources · **Draw Studio** | Workspace scoped to that group and user. Group membership does not automatically share boards. |
-| Project page | Overview · Delivery · **Draw Studio** · Settings | Workspace scoped to the active project and user. Never show project A’s draft under B’s heading. |
+| Personal homepage | Overview · Projects · **SketchPad** | Personal workspace. Resolve the signed-in user before restoring anything. |
+| Group or team page | Home · People · Resources · **SketchPad** | Workspace scoped to that group and user. Group membership does not automatically share boards. |
+| Project page | Overview · Delivery · **SketchPad** · Settings | Workspace scoped to the active project and user. Never show project A’s draft under B’s heading. |
 | Existing React, Vue, Angular or other router | One entry in the existing navigation registry | A child route inside the current layout, using the framework’s own link, route guard and active state. |
 | CMS or managed portal | An approved page, web part or embed slot | A reviewed internal editor URL if the platform supports it. If scripts or frames are prohibited, use the supported extension mechanism described in 3.6. |
 
@@ -126,14 +126,14 @@ Do not create a second portal, a second navigation bar or a second sign-in flow.
 | Purpose | Example address |
 | --- | --- |
 | Existing project overview | `/projects/demo/overview` |
-| New route in the same host layout | `/projects/demo/draw-studio` |
-| Workspace inside that route | `/tools/draw-studio/index.html` |
-| Component editor document, opened inside the same frame | `/tools/draw-studio/components.html` |
+| New route in the same host layout | `/projects/demo/sketchpad` |
+| Workspace inside that route | `/tools/sketchpad/index.html` |
+| Component editor document, opened inside the same frame | `/tools/sketchpad/components.html` |
 
 The names above are placeholders. In a nested deployment derive the base path from the host’s route or asset helper. **Do not set the iframe source to the host subpage itself.** That creates recursive nesting. Never load the public GitHub Pages demo into an internal portal.
 
 1. Find how a neighbouring page such as Resources is registered. Identify its navigation array, route module, layout slot, access check, feature toggle and tests. Trace one deep link from the server to the final rendered view.
-2. Copy the contents of dist together into the host’s static asset directory under `draw-studio/` or use a reviewed internal static origin. Configure the build to copy them unchanged. Add any new files created during hardening. Keep both HTML documents separate from the host’s entry point.
+2. Copy the contents of dist together into the host’s static asset directory under `sketchpad/` or use a reviewed internal static origin. Configure the build to copy them unchanged. Add any new files created during hardening. Keep both HTML documents separate from the host’s entry point.
 3. Protect both the host route and the underlying static resource paths with existing identity and access controls. Hiding the tab alone is insufficient. Apply the host’s permission check before loading the editor.
 4. Register the subpage beside its siblings, inside the parent layout. Reserve the static asset prefix **before** the SPA catch-all. Let a hard refresh of the host subpage load the host router. A request for `canvas.js` must return JavaScript, not the host HTML. A missing asset should return 404.
 5. Give the editor the available content area below the header. Set `min-height: 0` on flex/grid ancestors, give the panel a definite height and let the iframe fill it. Leave the host’s global body styles alone. Avoid a hard-coded header height when the top navigation can wrap.
@@ -142,7 +142,7 @@ The names above are placeholders. In a nested deployment derive the base path fr
 
 ### 3.3 Working plain HTML example
 
-This example runs under a path prefix with no extra packages. Create these three files in a **temporary host directory**. Put the contents of dist under its `draw-studio/` child directory. If you ran step 2, the temporary host directory is `$stage`. Leave the server running and open [the example homepage](http://127.0.0.1:8000/home.html). The URL [home.html?view=studio](http://127.0.0.1:8000/home.html?view=studio) opens directly in the editor.
+This example runs under a path prefix with no extra packages. Create these three files in a **temporary host directory**. Put the contents of dist under its `sketchpad/` child directory. If you ran step 2, the temporary host directory is `$stage`. Leave the server running and open [the example homepage](http://127.0.0.1:8000/home.html). The URL [home.html?view=studio](http://127.0.0.1:8000/home.html?view=studio) opens directly in the editor.
 
 This example uses navigation links and `aria-current` because each view has an address and supports Back and Forward. If the host uses a tab widget, reuse its keyboard and focus handling instead. The local harness demonstrates layout and navigation only. It uses the upstream editor defaults and has no authentication.
 
@@ -164,15 +164,15 @@ This example uses navigation links and `aria-current` because each view has an a
     <nav id="workspace-nav" aria-label="Workspace">
       <a href="?view=overview" data-view="overview">Overview</a>
       <a href="?view=resources" data-view="resources">Resources</a>
-      <a href="?view=studio" data-view="studio">Draw Studio</a>
+      <a href="?view=studio" data-view="studio">SketchPad</a>
     </nav>
   </header>
   <main id="workspace-main">
     <section id="overview" tabindex="-1"><h1>Overview</h1></section>
     <section id="resources" tabindex="-1" hidden><h1>Resources</h1></section>
-    <section id="studio" aria-label="Draw Studio" tabindex="-1" hidden>
-      <iframe id="studio-frame" title="Draw Studio drawing workspace"
-              data-src="./draw-studio/index.html"></iframe>
+    <section id="studio" aria-label="SketchPad" tabindex="-1" hidden>
+      <iframe id="studio-frame" title="SketchPad drawing workspace"
+              data-src="./sketchpad/index.html"></iframe>
     </section>
   </main>
 </body>
@@ -251,11 +251,11 @@ This example uses navigation links and `aria-current` because each view has an a
 })()
 ```
 
-**Verify the example.** Start on Overview. Select Draw Studio, try an example and zoom in. Select Resources, press Back and check the board and zoom. Press Forward and confirm Resources is active. Reload the direct Studio link. The host header should appear once, the editor should fill the remaining area and the address bar should show the host URL. A full reload starts a new session if memory mode is enabled.
+**Verify the example.** Start on Overview. Select SketchPad, try an example and zoom in. Select Resources, press Back and check the board and zoom. Press Forward and confirm Resources is active. Reload the direct SketchPad link. The host header should appear once, the editor should fill the remaining area and the address bar should show the host URL. A full reload starts a new session if memory mode is enabled.
 
 ### 3.4 Adapting the example to a real router
 
-Use the existing router instead of copying the example’s History API handlers. Register the new page under the same parent as Overview. Use a route segment such as `draw-studio` and generate its URL from the current project’s trusted route parameters. Keep project identity out of user-editable document data.
+Use the existing router instead of copying the example’s History API handlers. Register the new page under the same parent as Overview. Use a route segment such as `sketchpad` and generate its URL from the current project’s trusted route parameters. Keep project identity out of user-editable document data.
 
 For a React host, this example illustrates the **persistent layout slot**. Adapt props and asset resolution to the project. Render this component in the persistent parent next to the route outlet. Show the outlet for other routes. Keep the slot mounted when inactive. The host must resolve permissions and handle any unsaved work **before** changing context.
 
@@ -270,8 +270,8 @@ function StudioSlot({ active, permitted, assetUrl }) {
 
   if (!permitted || (!active && !visited)) return null
   return (
-    <section hidden={!active} className="studio-slot" aria-label="Draw Studio">
-      <iframe title="Draw Studio drawing workspace" src={assetUrl} />
+    <section hidden={!active} className="studio-slot" aria-label="SketchPad">
+      <iframe title="SketchPad drawing workspace" src={assetUrl} />
     </section>
   )
 }
@@ -285,7 +285,7 @@ The original keys are shared across paths on the same origin. Embedding the same
 
 | Transition | Expected behaviour |
 | --- | --- |
-| Overview → Draw Studio → Overview → Draw Studio, same project | Retain the live frame, board, zoom and undo history. |
+| Overview → SketchPad → Overview → SketchPad, same project | Retain the live frame, board, zoom and undo history. |
 | Project A → project B | If permitted, offer to save or discard pending edits before the switch. Tear down A’s frame and in-memory history. Resolve B’s access before creating its workspace. |
 | User signs out or access is revoked | Dispose of the frame and clear in-memory data. Apply the approved draft retention rules. Never leave a hidden authorised session running for the next user. |
 | Hard refresh or editor switch | The document is recreated. Memory-only work can be lost. Warn before voluntary navigation or add approved persistence. |
@@ -344,12 +344,12 @@ For a synthetic test, save the following as `sample-components.json` in a **test
 
 **Treat a new name as a preset first.** A preset is a named diagram block that inherits an existing role’s artwork. A role determines the silhouette, decoration, connector geometry and text layout. A project name, team, workflow stage or product line is not by itself a reason to invent a new role.
 
-Use the host design system for the navigation tab, page heading and access messages. Use Draw Studio’s shared renderer for everything drawn on the board. A project-specific diagram block does not need its own React component, CSS file or icon library.
+Use the host design system for the navigation tab, page heading and access messages. Use SketchPad’s shared renderer for everything drawn on the board. A project-specific diagram block does not need its own React component, CSS file or icon library.
 
 ### Brief to give the internal coding agent
 
 ```text
-Add a project catalogue to both Draw Studio editors. Use the approved
+Add a project catalogue to both SketchPad editors. Use the approved
 component names and purpose statements supplied in the internal workspace.
 Read this design guide, system.js, both editors and controls.js first.
 Inspect Design system in the component editor for visual references.
@@ -524,7 +524,7 @@ Use the internal project’s existing browser test runner if available. Keep tes
 
 | ID | Exercise | Pass condition |
 | --- | --- | --- |
-| NAV-01 | Visit Overview, then choose Draw Studio | Existing header and project context stay visible. One tab is active. One editor loads inside the content area. |
+| NAV-01 | Visit Overview, then choose SketchPad | Existing header and project context stay visible. One tab is active. One editor loads inside the content area. |
 | NAV-02 | Move a block, zoom, visit Resources, return within the same context | Drawing, zoom and undo history remain. No duplicate toolbars, frames or keyboard events. |
 | NAV-03 | Open the host deep link directly, reload it, use Back and Forward | URL, selected tab and visible panel agree. A reload follows the chosen draft policy. |
 | NAV-04 | Open the component editor from inside the board and return | Host navigation remains in place. Switching documents follows the unsaved-work policy. |

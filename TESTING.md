@@ -1,6 +1,6 @@
-# Draw Studio 2 · Personal walkthrough
+# SketchPad 2 · Personal walkthrough
 
-Use fictional content. Start in a desktop browser. Press **Ctrl / Cmd + K** in either editor to search Studio tools.
+Use fictional content. Start in a desktop browser. Press **Ctrl / Cmd + K** in either editor to search SketchPad tools.
 
 | Try | Expected result |
 | --- | --- |

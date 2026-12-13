@@ -1,4 +1,4 @@
-"""Draw Studio contribution checks. Python 3.10+, standard library only."""
+"""SketchPad contribution checks. Python 3.10+, standard library only."""
 import argparse
 import json
 import re

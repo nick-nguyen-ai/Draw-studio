@@ -1,4 +1,4 @@
-# Contribute a Draw Studio template
+# Contribute a SketchPad template
 
 Use this workflow to submit an editable diagram from any folder. The only files in a new template are a native diagram and its searchable metadata. No app server, public file upload service or editor changes are needed. This workflow validates the repository collection. The next build automatically indexes validated entries.
 
@@ -6,18 +6,18 @@ Use this workflow to submit an editable diagram from any folder. The only files 
 
 Use `shared-draws/individuals/<owner>/<slug>/` for contributors and `shared-draws/teams/<team>/<slug>/` for teams. Pass `--owner example` or `--owner example --team` to prepare. Reserve `templates/<slug>/` for curated starters. IDs use lowercase letters, digits and single hyphens. Names identify collections and confer no permissions. Title uniqueness applies within each collection.
 
-Alternatively open Studio → Contribute a template and download meta.json and diagram.json into the indicated folder. Inspect both files, run the checker and build, then submit only that pair. A board backup contains additional information and cannot be substituted for diagram.json.
+Alternatively open Tools → Contribute a template and download meta.json and diagram.json into the indicated folder. Inspect both files, run the checker and build, then submit only that pair. A board backup contains additional information and cannot be substituted for diagram.json.
 
 ## For Claude Code and Codex
 
-Install the reviewed [draw-studio-contribute](skills/draw-studio-contribute/SKILL.md) directory once in your personal skills directory on the machine where you run the agent. Use the approved internal copy for work. Copy the folder containing SKILL.md, not the entire repository.
+Install the reviewed [sketchpad-contribute](skills/sketchpad-contribute/SKILL.md) directory once in your personal skills directory on the machine where you run the agent. Use the approved internal copy for work. Copy the folder containing SKILL.md, not the entire repository.
 
 | Client | User-level location | Invocation |
 | --- | --- | --- |
-| Claude Code | ~/.claude/skills/draw-studio-contribute/SKILL.md | /draw-studio-contribute |
-| Codex | ~/.agents/skills/draw-studio-contribute/SKILL.md | $draw-studio-contribute |
+| Claude Code | ~/.claude/skills/sketchpad-contribute/SKILL.md | /sketchpad-contribute |
+| Codex | ~/.agents/skills/sketchpad-contribute/SKILL.md | $sketchpad-contribute |
 
-Set DRAW_STUDIO_REPO to the authorised OWNER/REPO or HOST/OWNER/REPO in your own environment or name the destination in the request. The skill has no default public destination. The CLI path uses Python 3.10+, Git and authenticated GitHub CLI. The user does not need a permanent clone. The agent uses a disposable checkout and only stages the two template files. If the client limits filesystem access, grant access only to the intended source and working folder.
+Set SKETCHPAD_REPO to the authorised OWNER/REPO or HOST/OWNER/REPO in your own environment or name the destination in the request. The skill has no default public destination. The CLI path uses Python 3.10+, Git and authenticated GitHub CLI. The user does not need a permanent clone. The agent uses a disposable checkout and only stages the two template files. If the client limits filesystem access, grant access only to the intended source and working folder.
 
 Example request from any working directory:
 
@@ -27,7 +27,7 @@ Then, when the content and audience are appropriate:
 
 > Open a pull request with those two files. Report the URL and CI result. Leave merging to a maintainer.
 
-The validator reads native Blank and Component editor JSON. Images, Mermaid and other formats must first be reconstructed as editable Draw Studio JSON and reviewed. This is agent-assisted conversion, not a lossless importer. Never submit private, production or customer information to a public repo. Review the complete file before upload, including hidden notes. CI starts after upload.
+The validator reads native Blank and Component editor JSON. Images, Mermaid and other formats must first be reconstructed as editable SketchPad JSON and reviewed. This is agent-assisted conversion, not a lossless importer. Never submit private, production or customer information to a public repo. Review the complete file before upload, including hidden notes. CI starts after upload.
 
 ## Manual submission or local troubleshooting
 

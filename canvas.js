@@ -87,8 +87,7 @@ let doc = empty(),
   grid = true,
   snap = false,
   timeout;
-const key = "draw-studio-blank-v2",
-  objects = () => doc.nodes,
+const objects = () => doc.nodes,
   chosen = () => objects().filter((o) => selected.includes(o.id)),
   single = () => chosen()[0],
   get = (id) => objects().find((o) => o.id === id);

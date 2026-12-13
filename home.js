@@ -288,7 +288,7 @@ async function inspect(o) {
           ? "Local board"
           : community
             ? "Community example · " + o.key.split("/")[2]
-            : "Studio example",
+            : "SketchPad example",
       ) +
       " · " +
       esc(o.editor) +
@@ -456,8 +456,8 @@ onkeydown = (e) => {
 };
 $("help").onclick = () =>
   modal(
-    "Draw Studio 2",
-    "<p>Pick a template to preview it. The arrow opens an independent copy. Edit a label by double-clicking a shape, or select a component and change its properties.</p><p>In either editor, open <b>Studio</b> for tools, presentation, code and sharing. Ctrl / ⌘ + K opens the command search. Press / here to search.</p><p>" +
+    "SketchPad 2",
+    "<p>Pick a template to preview it. The arrow opens an independent copy. Edit a label by double-clicking a shape, or select a component and change its properties.</p><p>In either editor, open <b>Tools</b> for tools, presentation, code and sharing. Ctrl / ⌘ + K opens the command search. Press / here to search.</p><p>" +
       (cfg.local
         ? "Boards, libraries and favourites stay in this browser. Clearing site data removes them. Save JSON for a portable copy."
         : "Session only. Leaving the page loses unsaved work.") +

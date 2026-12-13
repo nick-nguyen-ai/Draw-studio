@@ -31,7 +31,7 @@ const DS = (() => {
   function validate(d, editor) {
     const component = editor === "component";
     if (!d || !Array.isArray(d.nodes) || d.nodes.length > 5000)
-      fail("Expected a Draw Studio board");
+      fail("Expected a SketchPad board");
     if (
       component
         ? !Array.isArray(d.edges) || d.nodes.length + d.edges.length > 1000
