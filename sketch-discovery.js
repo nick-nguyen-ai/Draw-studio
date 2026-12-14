@@ -37,7 +37,7 @@ const SketchDiscovery = (() => {
     ["code","Code annotation","snippet|json|code|expression|technical note","Label a diagram with a short code-like expression."],
     ["step","Step marker","number|sequence|stage|milestone","Mark the order of a step."],
     ["ranking","Ranking","rank|score|relevance|priority|top k","Represent an ordered list of scored results."],
-    ["retrieval","Search / retrieval","search|retrieve|rag|lookup|find knowledge|semantic search","Locate relevant documents or knowledge for a query."],
+    ["retrieval","Search / retrieval","search|retrieve|rag|lookup|find knowledge|semantic search","Semantic search locates relevant documents or knowledge for a query."],
     ["evaluation","Evaluation","eval|testing|quality|accuracy|assessment|benchmark|check ai safety","Measure quality and safety against evaluation criteria."],
     ["human-approval","Human approval","human in the loop|hitl|review|approval|sign off|escalation","Request human review or approval before continuing."],
     ["event","Event / trigger","event|trigger|webhook|schedule|start|notification","Start or notify a workflow when something occurs."],
@@ -118,13 +118,20 @@ const SketchDiscovery = (() => {
     byId.set(id,r);byName.set(name,r);adj.set(id,[]);
   }
   for(const [a,b,relation] of edges){
-    if(!byId.has(a)||!byId.has(b)||a===b)throw Error("Unknown relationship: "+a+" / "+b);
+    if(!byId.has(a)||!byId.has(b)||a===b||adj.get(a).some(r=>r.id===b))throw Error("Unknown relationship: "+a+" / "+b);
     const reason=byId.get(a).name+" "+relation+" "+byId.get(b).name;
     adj.get(a).push({id:b,reason,direction:"out",relation});
     adj.get(b).push({id:a,reason,direction:"in",relation});
   }
+  for(const p of patterns){
+    if(new Set(p.ids).size!==p.ids.length||p.ids.some(id=>!byId.has(id)))throw Error("Invalid collection "+p.name);
+  }
+  function collections(query){
+    const q=normal(query);
+    return q?patterns.filter(p=>normal(p.name).includes(q)):[];
+  }
   function prepare(entries){
-    if(entries.length!==records.length)throw Error("Sketch discovery coverage mismatch");
+    if(entries.length!==records.length||new Set(entries.map(e=>e.name)).size!==entries.length)throw Error("Sketch discovery coverage mismatch");
     return entries.map(e=>{
       const r=byName.get(e.name);
       if(!r)throw Error("Missing discovery metadata: "+e.name);
@@ -133,11 +140,15 @@ const SketchDiscovery = (() => {
   }
   function search(entries,query,category=""){
     const list=entries.filter(e=>!category||e.category===category), q=normal(query), ts=terms(q);
-    if(!q||!ts.length)return list;
+    if(!q)return list;
+    if(!ts.length)return [];
+    const pattern=patterns.find(p=>normal(p.name)===q);
+    if(pattern)return pattern.ids.map(id=>list.find(e=>e.id===id)).filter(Boolean);
+    // A leading purpose phrase distinguishes concepts sharing an alias.
     return list.map(e=>{
       const name=normal(e.name), aliases=e.aliases.map(normal);
       const exact=name===q?1000:aliases.includes(q)?800:0;
-      let score=exact+(name.startsWith(q)?140:0);
+      let score=(normal(e.description).startsWith(q)?100:0)+exact+(name.startsWith(q)?140:0);
       for(const token of ts){
         let best=0;
         e.fields.forEach((words,i)=>{
@@ -156,7 +167,7 @@ const SketchDiscovery = (() => {
     return (adj.get(id)||[]).filter(e=>!seen.has(e.id)&&seen.add(e.id))
       .map((e,i)=>({...e,index:i,score:(e.direction==="out"?3:2)+(e.relation==="groups"?-2:0)-(present.has(e.id)?4:0)}))
       .sort((a,b)=>b.score-a.score||a.index-b.index)
-      .slice(0,limit).map(({id,reason})=>({id,reason}));
+      .slice(0,limit).map(({id,reason,direction})=>({id,reason,direction}));
   }
   // Explore one little-used concept per category; rotate ties by UTC date.
   function explore(entries,counts={},day=Math.floor(Date.now()/86400000),limit=4){
@@ -166,9 +177,10 @@ const SketchDiscovery = (() => {
       const candidates=entries.filter(e=>e.category===g);
       const min=Math.min(...candidates.map(e=>Number(counts[e.id])||0));
       const least=candidates.filter(e=>(Number(counts[e.id])||0)===min);
-      return least[(day+i)%least.length];
+      // Advance each category once per full cycle, independently of its slot.
+      return least[(Math.floor(day/groups.length)+i)%least.length];
     });
   }
-  return {prepare,search,related,explore,patterns,byId,byName};
+  return {collections,normal,prepare,search,related,explore,patterns,byId,byName};
 })();
 if(typeof module!=="undefined")module.exports=SketchDiscovery;

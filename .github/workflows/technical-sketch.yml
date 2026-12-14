@@ -31,6 +31,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8123/blank.html >/dev/null && break; sleep 1; done
           node tests/technical-sketch.cjs
           node tests/blank-editing.cjs
+          node tests/discovery.cjs
           python3 -c 'import sys,json;sys.path.insert(0,"tools");import diagrams;print(diagrams.validate(json.load(open("/tmp/technical-sketch-gallery.json"))));print(diagrams.validate(json.load(open("/tmp/technical-sketch-edit.json"))))'
       - name: Upload visual evidence
         if: always()

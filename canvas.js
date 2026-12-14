@@ -516,13 +516,17 @@ function art() {
 // Resizing a native illustration keeps all its independent primitives editable.
 function resizeGroup() {
   const os = chosen();
-  return os.length > 1 && os[0].group &&
-    os.every(o => o.group === os[0].group && !o.lock && !wire(o)) &&
-    objects().filter(o => o.group === os[0].group).length === os.length ? os : null;
+  return os.length > 1 &&
+    os[0].group &&
+    os.every((o) => o.group === os[0].group && !o.lock && !wire(o)) &&
+    objects().filter((o) => o.group === os[0].group).length === os.length
+    ? os
+    : null;
 }
 function groupOutline(os) {
-  const [l,t,r,b]=box(os),p=5/z;
-  return `<g stroke="#6654d9" stroke-width="${1.6/z}" fill="none" pointer-events="none"><rect x="${l-p}" y="${t-p}" width="${r-l+2*p}" height="${b-t+2*p}" stroke-dasharray="${5/z} ${3/z}"/><circle data-h="group-size" cx="${r+p}" cy="${b+p}" r="${6/z}" fill="white" pointer-events="all" style="cursor:nwse-resize"/></g>`;
+  const [l, t, r, b] = box(os),
+    p = 5 / z;
+  return `<g stroke="#6654d9" stroke-width="${1.6 / z}" fill="none" pointer-events="none"><rect x="${l - p}" y="${t - p}" width="${r - l + 2 * p}" height="${b - t + 2 * p}" stroke-dasharray="${5 / z} ${3 / z}"/><circle data-h="group-size" cx="${r + p}" cy="${b + p}" r="${6 / z}" fill="white" pointer-events="all" style="cursor:nwse-resize"/></g>`;
 }
 function outline(o) {
   let [x, y, r, b] = bounds(o),
@@ -564,7 +568,8 @@ function draw() {
         ? "default"
         : "crosshair";
   let group = resizeGroup();
-  let s = art() + (group ? groupOutline(group) : chosen().map(outline).join(""));
+  let s =
+    art() + (group ? groupOutline(group) : chosen().map(outline).join(""));
   if (gesture?.mode === "box" && gesture.rect) {
     let [l, t, r, b] = gesture.rect;
     s += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" stroke="#6654d9" fill="#6654d91a"/>`;
@@ -803,7 +808,16 @@ function properties() {
       "#dc5347",
       "#ffffff",
     ]);
-    if ((!stroke(o) && o.kind !== "Text") || (o.kind === "Pen" && (o.fill !== "none" || (o.points.length > 2 && Math.hypot(o.points[0][0]-o.points.at(-1)[0],o.points[0][1]-o.points.at(-1)[1]) < .01))))
+    if (
+      (!stroke(o) && o.kind !== "Text") ||
+      (o.kind === "Pen" &&
+        (o.fill !== "none" ||
+          (o.points.length > 2 &&
+            Math.hypot(
+              o.points[0][0] - o.points.at(-1)[0],
+              o.points[0][1] - o.points.at(-1)[1],
+            ) < 0.01)))
+    )
       colors("fill", "Fill", [
         "none",
         "#ffffff",
@@ -947,8 +961,11 @@ paper.onpointerdown = (e) => {
   } else if (h === "group-size" && resizeGroup()) {
     g.mode = h;
     g.orig = structuredClone(resizeGroup());
-    const [l,t,r,b]=box(g.orig);
-    g.gx=(l+r)/2;g.gy=(t+b)/2;g.gw=Math.max(1,r-l);g.gh=Math.max(1,b-t);
+    const [l, t, r, b] = box(g.orig);
+    g.gx = (l + r) / 2;
+    g.gy = (t + b) / 2;
+    g.gw = Math.max(1, r - l);
+    g.gh = Math.max(1, b - t);
   } else if (h) {
     g.mode = h;
     g.obj = single();
@@ -1033,13 +1050,20 @@ paper.onpointermove = (e) => {
       o.angle = Math.round((Math.atan2(y - o.y, x - o.x) * 180) / Math.PI + 90);
       break;
     case "group-size": {
-      const a=g.gw/2,b=g.gh/2;
-      let scale=(a*(a+dx)+b*(b+dy))/(a*a+b*b);
-      const maxSize=Math.max(...g.orig.map(v=>v.size));
-      scale=Math.max(.15,Math.min(100/maxSize,scale));
-      for(const v of g.orig){
-        const n=get(v.id);
-        Object.assign(n,v,{x:g.gx+(v.x-g.gx)*scale,y:g.gy+(v.y-g.gy)*scale,w:v.w*scale,h:v.h*scale,size:Math.max(1,v.size*scale)});
+      const a = g.gw / 2,
+        b = g.gh / 2;
+      let scale = (a * (a + dx) + b * (b + dy)) / (a * a + b * b);
+      const maxSize = Math.max(...g.orig.map((v) => v.size));
+      scale = Math.max(0.15, Math.min(100 / maxSize, scale));
+      for (const v of g.orig) {
+        const n = get(v.id);
+        Object.assign(n, v, {
+          x: g.gx + (v.x - g.gx) * scale,
+          y: g.gy + (v.y - g.gy) * scale,
+          w: v.w * scale,
+          h: v.h * scale,
+          size: Math.max(1, v.size * scale),
+        });
       }
       break;
     }
@@ -1124,22 +1148,105 @@ function cancel() {
   use("Select");
 }
 paper.onpointercancel = cancel;
-function addCard(item, x = cx, y = cy) {
-  while (objects().some((o) => o.x === x && o.y === y)) {
-    x += 32;
-    y += 32;
+// Use the full bounds of each illustration. Never displace explicit drop coordinates.
+function placeSymbols(nodes, source = [], direction = "out") {
+  const [l, t, r, b] = box(nodes),
+    w = r - l,
+    h = b - t,
+    m = 28;
+  const groups = new Map();
+  for (const o of objects()) {
+    if (wire(o)) continue;
+    const key = o.group || o;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
   }
-  insert({
-    ...make("Component", x, y, 248, 112, item.t),
+  // A frame enclosing the source is a background, not a neighbouring node.
+  const obstacles = [...groups.values()]
+    .filter((group) => {
+      const [frame] = group;
+      if (
+        group.length !== 1 ||
+        frame.group ||
+        !["Rectangle", "Rounded"].includes(frame.kind) ||
+        frame.angle
+      )
+        return true;
+      const [l, t, r, b] = bounds(frame);
+      const inside = ([a, c, d, f]) => a > l && c > t && d < r && f < b;
+      return !(source.length
+        ? inside(box(source))
+        : frame.lock && inside([cx, cy, cx, cy]));
+    })
+    .map(box);
+  const [a, c, d, f] = source.length ? box(source) : [cx, cy, cx, cy];
+  const midX = (a + d) / 2,
+    midY = (c + f) / 2;
+  const sign = direction === "in" ? -1 : 1;
+  const dx = (d - a + w) / 2 + m,
+    dy = (f - c + h) / 2 + m;
+  const spots = source.length ? [] : [[cx, cy]];
+  for (let i = 0; i < 6; i++) {
+    for (const side of [sign, -sign]) {
+      for (const j of i ? [0, 1, -1] : [0])
+        spots.push([midX + side * (dx + i * (w + m)), midY + j * dy]);
+      spots.push([midX, midY + side * (dy + i * (h + m))]);
+    }
+  }
+  const free = ([x, y]) =>
+    obstacles.every(
+      ([left, top, right, bottom]) =>
+        x + w / 2 + m <= left ||
+        x - w / 2 - m >= right ||
+        y + h / 2 + m <= top ||
+        y - h / 2 - m >= bottom,
+    );
+  const visible = ([x, y]) =>
+    Math.abs(x - cx) + w / 2 < (innerWidth / 2 - 30) / z &&
+    Math.abs(y - cy) + h / 2 < (innerHeight / 2 - 145) / z;
+  const choices = spots.filter(free);
+  const [x, y] = choices.find(visible) ||
+    choices[0] || [
+      Math.max(cx, ...obstacles.map((o) => o[2])) + m + w / 2,
+      midY,
+    ];
+  for (const n of nodes) {
+    n.x += x - (l + r) / 2;
+    n.y += y - (t + b) / 2;
+  }
+  if (!visible([x, y])) {
+    const [x1, y1, x2, y2] = box([...source, ...nodes]);
+    cx = (x1 + x2) / 2;
+    cy = (y1 + y2) / 2;
+    z = Math.max(
+      0.025,
+      Math.min(
+        z,
+        (innerWidth - 60) / (x2 - x1 + 40),
+        Math.max(100, innerHeight - 290) / (y2 - y1 + 40),
+      ),
+    );
+  }
+}
+function addCard(item, x, y, source = [], direction) {
+  const node = {
+    ...make("Component", x ?? cx, y ?? cy, 248, 112, item.t),
     ...(item.tech ? { tech: item.tech, display: item.display } : {}),
     k: item.k,
     d: item.d || "",
-  });
+  };
+  if (x == null) placeSymbols([node], source, direction);
+  insert(node);
 }
 for (let k in groups) $("group").add(new Option(k, k));
 function tiles() {
   let q = $("search").value.trim().toLowerCase();
   $("tiles").replaceChildren();
+  if (q && window.DiscoveryUI) {
+    $("group").hidden = true;
+    $("catalog").scrollTop = 0;
+    return DiscoveryUI.search(q);
+  }
   for (const item of findPresets(q, $("group").value)) {
     let b = document.createElement("button");
     b.innerHTML =
@@ -1182,7 +1289,7 @@ for (const field of [$("quickFind"), $("search")]) {
       $("tiles").firstElementChild
     ) {
       field.blur();
-      $("tiles").firstElementChild.click();
+      $("tiles").querySelector("button")?.click();
     }
   };
 }
@@ -1195,6 +1302,8 @@ tiles();
 paper.ondragover = (e) => e.preventDefault();
 paper.ondrop = (e) => {
   e.preventDefault();
+  const token = e.dataTransfer.getData("application/x-sketchpad-item");
+  if (token) return DiscoveryUI.drop(token, ...coords(e));
   let i = e.dataTransfer.getData("text/plain");
   if (/^\d+$/.test(i) && catalog[i]) addCard(catalog[i], ...coords(e));
 };

@@ -95,8 +95,9 @@ const { chromium } = require("playwright"),
     await drag(
       center.x + center.width / 2,
       center.y + center.height / 2,
-      414,
-      204,
+      // Reload fits the entire board, including newly placed cards.
+      center.x + center.width / 2 - 240 * (await p.evaluate(() => z)),
+      center.y + center.height / 2 - 160 * (await p.evaluate(() => z)),
     );
     assert.ok((await nodes())[0].labelPos[0] < -0.3);
     await p.evaluate(() => {

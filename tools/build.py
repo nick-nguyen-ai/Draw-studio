@@ -21,7 +21,7 @@ def build():
             (out / p).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p/'diagram.json',out/p/'diagram.json')
     (out/'catalog.json').write_text(json.dumps(data,sort_keys=True,ensure_ascii=False)+'\n',encoding='utf8')
-    for name in ('index.html blank.html components.html theme.css canvas.css studio.css system.js controls.js canvas.js config.js studio.js home.js extras.js sketch-discovery.js technical-sketch.js').split():
+    for name in ('index.html blank.html components.html theme.css canvas.css studio.css system.js controls.js canvas.js config.js studio.js home.js extras.js sketch-discovery.js technical-sketch.js discovery-ui.js').split():
         shutil.copyfile(name,out/name)
     for name in ['technology.js','technology.css']:
         shutil.copyfile(name,out/name)

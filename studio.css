@@ -695,3 +695,20 @@ body.showtime > *:not(#stage) {
 #mapbox[hidden] {
   display: none;
 }
+
+/* Shared search results and related choices */
+#tiles .resultHeading, #tiles .moreResults {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #5247a7;
+  font-weight: 600;
+  padding: 7px 3px;
+}
+#tiles .resultHeading {border-top:1px solid #e6e5ef;margin-top:6px}
+#tiles img {object-fit:contain}
+#tiles a {display:block;white-space:normal;font-size:13px;padding:6px;color:#493b9e}
+#tiles .moreResults {background:#f5f4fc;text-align:center}
+#technicalSketchPicker .discoveryChips strong, #edit .sketchRelated strong {display:block}
+#edit .sketchRelated {margin-top:14px;padding-top:12px;border-top:1px solid #ddd}
+#edit .sketchRelated button {white-space:normal;text-align:left;font-size:13px;margin-top:6px}
+#edit .sketchRelated small {display:block;font-size:11px;line-height:1.4;margin-bottom:5px}

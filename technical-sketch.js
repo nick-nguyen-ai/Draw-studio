@@ -110,6 +110,7 @@ const TechnicalSketch = (() => {
   return {entries:SketchDiscovery.prepare(entries),build};
 })();
 (() => {
+  if(!document.body.classList.contains("blank"))return;
   const picker=document.createElement("dialog");
   picker.id="technicalSketchPicker";
   picker.style.cssText="width:min(960px,94vw);max-height:85vh;padding:18px;overflow:auto";
@@ -138,10 +139,10 @@ const TechnicalSketch = (() => {
     for(const c of names)category.add(new Option(c,c));
   }
   categories();
-  function add(entry,x=cx,y=cy) {
-    let nodes=TechnicalSketch.build(entry,x,y);
-    while(nodes.some(n=>objects().some(o=>Math.abs(o.x-n.x)<2&&Math.abs(o.y-n.y)<2))){x+=32;y+=32;nodes=TechnicalSketch.build(entry,x,y);}
+  function add(entry,x,y,source=[],direction) {
+    const nodes=TechnicalSketch.build(entry,x??cx,y??cy);
     if(objects().length+nodes.length>1000){if(picker.open)picker.close();say("Board object limit reached");return;}
+    if(x==null)placeSymbols(nodes,source,direction)
     change(()=>{objects().push(...nodes);selected=nodes.map(n=>n.id);tool="Select";});
     record(entry);
     if(picker.open)picker.close();hide();
@@ -158,7 +159,7 @@ const TechnicalSketch = (() => {
     return svg;
   }
   function tile(e,isSketch,reason){
-    const b=button("",()=>{if(isSketch)add(e);else{picker.close();addCard(e);}});
+    const b=button("",()=>{if(isSketch)add(e,undefined,undefined,filter?.source,filter?.directions?.get(e.id));else{picker.close();addCard(e);}});
     b.setAttribute("aria-label",e.name||e.t);
     b.title=isSketch?e.description:e.t;
     const svg=isSketch?preview(e):document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -170,37 +171,61 @@ const TechnicalSketch = (() => {
     if(isSketch){const sub=document.createElement("span");sub.className="discoveryDescription";sub.textContent=reason||e.description;b.append(sub);}
     return b;
   }
-  function showFilter(label,ids,reasons=new Map()){
+  function showFilter(label,ids,reasons=new Map(),source=[],directions=new Map()){
     library.value="sketch";categories();input.value="";category.value="";
-    filter={label,ids,reasons};paint();
+    filter={label,ids,reasons,source,directions};paint();picker.scrollTop=0;
   }
   function section(label,items){
     const row=document.createElement("div");row.className="discoveryChips";
     const h=document.createElement("strong");h.textContent=label;
     row.append(h,...items);explore.append(row);
   }
-  function present(){return new Set(objects().map(n=>n.preset).filter(Boolean));}
+  // Native grouping alone cannot distinguish a fragment from an illustration.
+  const signature=ns=>ns.map(o=>o.kind).sort().join("|")
+  const signatures=new Map(entries.map(e=>[e.id,signature(TechnicalSketch.build(e))]))
+  function recognised(){
+    const groups=new Map()
+    for(const o of objects())if(o.group){
+      if(!groups.has(o.group))groups.set(o.group,[])
+      groups.get(o.group).push(o)
+    }
+    const matches=new Map()
+    for(const [group,ns] of groups){
+      const id=ns[0].preset
+      if(signatures.has(id)&&ns.every(n=>n.preset===id)&&signature(ns)===signatures.get(id))matches.set(group,id)
+    }
+    return matches
+  }
+  function present(){return new Set(recognised().values())}
   function paint(){
     grid.replaceChildren();explore.replaceChildren();status.replaceChildren();
     const sketch=library.value==="sketch",tech=library.value==="technology";
     category.hidden=tech;input.hidden=tech;
-    if(tech){grid.append(button("Browse technology icons",()=>{picker.close();Tech.open(addCard);}));return;}
+    if(tech){grid.append(button("Browse technology icons",()=>{picker.close();Tech.open(addCard,input.value);}));return;}
     const q=input.value.trim();
     if(sketch&&!q&&!category.value&&!filter){
       section("Explore by purpose",SketchDiscovery.patterns.map(p=>button(p.name,()=>showFilter(p.name,p.ids),p.ids.map(id=>byId.get(id).name).join(", "))));
       section("Discover something new",SketchDiscovery.explore(entries,counts).map(e=>button(e.name,()=>showFilter(e.name,[e.id,...SketchDiscovery.related(e.id,6).map(r=>r.id)]),e.description)));
       if(recent.length)section("Recently used",recent.map(id=>button(byId.get(id).name,()=>add(byId.get(id)),byId.get(id).description)));
     }
+    if(sketch&&q&&!filter){
+      const matches=SketchDiscovery.collections(q)
+      if(matches.length)section("Collections",matches.map(p=>button(p.name,()=>showFilter(p.name,p.ids))))
+    }
     const results=sketch?(filter?filter.ids.map(id=>byId.get(id)).filter(Boolean):SketchDiscovery.search(entries,q,category.value)):(q?findPresets(q.toLowerCase(),""):catalog).filter(e=>!category.value||e.group===category.value);
     status.append(document.createTextNode((filter?filter.label+" · ":"")+results.length+" components"));
     if(filter)status.append(button("Show all",()=>{filter=null;paint();}));
     for(const e of results)grid.append(tile(e,sketch,filter?.reasons.get(e.id)));
-    if(!results.length)grid.textContent="No matching components. Try a broader purpose or synonym.";
+    if(filter?.source.length)DiscoveryUI.alternatives(filter.source,explore,()=>picker.close());
+    if(!results.length){
+      grid.textContent="No matching components. Try a broader purpose or synonym.";
+      status.append(button("Clear filters",()=>{category.value=input.value="";filter=null;paint()}))
+    }
   }
   function openRelated(id){
     const e=byId.get(id);if(!e)return;
     const links=SketchDiscovery.related(id,100,present());
-    showFilter("Related to "+e.name,links.map(x=>x.id),new Map(links.map(x=>[x.id,x.reason])));
+    showFilter("Related to "+e.name,links.map(x=>x.id),new Map(links.map(x=>[x.id,x.reason])),chosen(),new Map(links.map(x=>[x.id,x.direction])));
     if(!picker.open)picker.showModal();
   }
   // Only a complete, recognisable native group gets contextual suggestions.
@@ -209,7 +234,8 @@ const TechnicalSketch = (() => {
     const props=$("props");
     props.querySelector(".sketchRelated")?.remove();
     const os=chosen(), first=os[0];
-    if(!first?.preset||!first.group||!byId.has(first.preset)||
+    if(os.length===1&&first.kind==="Component")return window.DiscoveryUI?.suggest(first,props)
+    if(!first?.preset||!first.group||recognised().get(first.group)!==first.preset||
        !os.every(n=>n.preset===first.preset&&n.group===first.group)||
        objects().filter(n=>n.group===first.group).length!==os.length)return;
     const links=SketchDiscovery.related(first.preset,3,present());
@@ -218,7 +244,7 @@ const TechnicalSketch = (() => {
     const h=document.createElement("strong");h.textContent="Suggested components";
     panel.append(h);
     for(const link of links){
-      const e=byId.get(link.id), b=button("+ "+e.name,()=>add(e),link.reason);
+      const e=byId.get(link.id), b=button("+ "+e.name,()=>add(e,undefined,undefined,os,link.direction),link.reason);
       b.setAttribute("aria-label","Add related "+e.name);
       const reason=document.createElement("small");reason.textContent=link.reason;
       const row=document.createElement("div");row.append(b,reason);panel.append(row);
@@ -227,11 +253,20 @@ const TechnicalSketch = (() => {
     props.insertBefore(panel,props.children[1]||null);
   };
   picker.querySelector("button").onclick=()=>picker.close();
-  library.onchange=()=>{filter=null;categories();input.value="";paint();};
+  library.onchange=()=>{filter=null;categories();paint();};
   category.onchange=input.oninput=()=>{filter=null;paint();};
-  const open=()=>{filter=null;paint();if(!picker.open)picker.showModal();};
+  const open=()=>{filter=null;paint();if(!picker.open)picker.showModal();picker.scrollTop=0;};
   const btn=document.createElement("button");btn.textContent="Libraries";btn.title="Design libraries";btn.setAttribute("aria-label","Design libraries");btn.id="designLibraries";btn.onclick=open;
   $("library").after(btn);
   const shortcut=button("Design libraries…",()=>{hide();open();});$("catalog").append(shortcut);
+  window.SketchPicker={add,preview,present,openRelated,showCollection(p){
+    showFilter(p.name,p.ids);if(!picker.open)picker.showModal()
+  }}
+  const key=new URLSearchParams(location.search).get("discover");
+  const collection=SketchDiscovery.patterns.find(p=>p.name===key)
+  if(collection)SketchPicker.showCollection(collection)
+  else if(byId.has(key)){
+    showFilter(byId.get(key).name,[key]);picker.showModal()
+  }
   window.refreshSketchSuggestions();
 })();
