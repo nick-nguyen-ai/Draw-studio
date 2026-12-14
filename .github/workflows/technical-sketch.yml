@@ -1,0 +1,41 @@
+name: Technical Sketch browser tests
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build production bundle
+        run: |
+          python3 -I tools/diagrams.py test
+          python3 -I tools/test_catalog.py
+          python3 -I tools/build.py
+          for f in dist/*.js; do node --check "$f"; done
+      - name: Install browser test dependencies
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1 @sparticuz/chromium@133.0.0
+      - name: Test built app and existing editing flow
+        run: |
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory dist >/tmp/sketch-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8123/blank.html >/dev/null && break; sleep 1; done
+          node tests/technical-sketch.cjs
+          node tests/blank-editing.cjs
+          python3 -c 'import sys,json;sys.path.insert(0,"tools");import diagrams;print(diagrams.validate(json.load(open("/tmp/technical-sketch-gallery.json"))));print(diagrams.validate(json.load(open("/tmp/technical-sketch-edit.json"))))'
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-sketch-browser-evidence
+          path: /tmp/technical-sketch-*
+          if-no-files-found: ignore

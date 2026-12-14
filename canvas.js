@@ -513,6 +513,17 @@ function art() {
       .join("")
   );
 }
+// Resizing a native illustration keeps all its independent primitives editable.
+function resizeGroup() {
+  const os = chosen();
+  return os.length > 1 && os[0].group &&
+    os.every(o => o.group === os[0].group && !o.lock && !wire(o)) &&
+    objects().filter(o => o.group === os[0].group).length === os.length ? os : null;
+}
+function groupOutline(os) {
+  const [l,t,r,b]=box(os),p=5/z;
+  return `<g stroke="#6654d9" stroke-width="${1.6/z}" fill="none" pointer-events="none"><rect x="${l-p}" y="${t-p}" width="${r-l+2*p}" height="${b-t+2*p}" stroke-dasharray="${5/z} ${3/z}"/><circle data-h="group-size" cx="${r+p}" cy="${b+p}" r="${6/z}" fill="white" pointer-events="all" style="cursor:nwse-resize"/></g>`;
+}
 function outline(o) {
   let [x, y, r, b] = bounds(o),
     p = 5 / z;
@@ -552,7 +563,8 @@ function draw() {
       : tool === "Select"
         ? "default"
         : "crosshair";
-  let s = art() + chosen().map(outline).join("");
+  let group = resizeGroup();
+  let s = art() + (group ? groupOutline(group) : chosen().map(outline).join(""));
   if (gesture?.mode === "box" && gesture.rect) {
     let [l, t, r, b] = gesture.rect;
     s += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" stroke="#6654d9" fill="#6654d91a"/>`;
@@ -790,7 +802,7 @@ function properties() {
       "#dc5347",
       "#ffffff",
     ]);
-    if (!stroke(o) && o.kind !== "Text")
+    if ((!stroke(o) && o.kind !== "Text") || (o.kind === "Pen" && (o.fill !== "none" || (o.points.length > 2 && Math.hypot(o.points[0][0]-o.points.at(-1)[0],o.points[0][1]-o.points.at(-1)[1]) < .01))))
       colors("fill", "Fill", [
         "none",
         "#ffffff",
@@ -931,6 +943,11 @@ paper.onpointerdown = (e) => {
     }
     objects().push(v);
     selected = [];
+  } else if (h === "group-size" && resizeGroup()) {
+    g.mode = h;
+    g.orig = structuredClone(resizeGroup());
+    const [l,t,r,b]=box(g.orig);
+    g.gx=(l+r)/2;g.gy=(t+b)/2;g.gw=Math.max(1,r-l);g.gh=Math.max(1,b-t);
   } else if (h) {
     g.mode = h;
     g.obj = single();
@@ -1014,6 +1031,17 @@ paper.onpointermove = (e) => {
     case "rotate":
       o.angle = Math.round((Math.atan2(y - o.y, x - o.x) * 180) / Math.PI + 90);
       break;
+    case "group-size": {
+      const a=g.gw/2,b=g.gh/2;
+      let scale=(a*(a+dx)+b*(b+dy))/(a*a+b*b);
+      const maxSize=Math.max(...g.orig.map(v=>v.size));
+      scale=Math.max(.15,Math.min(100/maxSize,scale));
+      for(const v of g.orig){
+        const n=get(v.id);
+        Object.assign(n,v,{x:g.gx+(v.x-g.gx)*scale,y:g.gy+(v.y-g.gy)*scale,w:v.w*scale,h:v.h*scale,size:Math.max(1,v.size*scale)});
+      }
+      break;
+    }
     case "size": {
       let u = g.orig;
       o.w = Math.max(12, u.w + 2 * round(dx));
