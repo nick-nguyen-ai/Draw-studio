@@ -30,6 +30,16 @@ SketchPad lets you sketch an idea, map a process or explain how a system works. 
 | Hand off an editable file or recover work | [Save and share](#save-and-share) |
 | Fix a problem | [Troubleshooting](#troubleshooting) |
 
+### Find a component
+
+In either editor, search for **vector database**, **human in the loop**, **AWS S3** or **Agentic workflow**. Results are grouped by library. Click **More** to expand a section. Blank Canvas also supports the **/** shortcut and drag-and-drop. On phones open **Components** or **Add** first.
+
+- **Technical Sketch** gives you 52 grouped illustrations. From Component Canvas, a sketch link opens a new Blank Canvas tab with the choice ready to insert. Your current board stays open.
+- **Classic** uses role-based cards. **Technology** uses product logos. The dedicated Technologies picker also lets you choose the display style.
+- In Blank Canvas, open **Libraries** for five purpose collections, daily suggestions and recent choices. Select a complete illustration or a supported card such as Bedrock to see up to three suggested additions. **Explore related** gives more choices. Additions are separate objects you can move, undo or connect yourself.
+
+See [Technical Sketch](TECHNICAL_SKETCH.md) for editing and [the changelog](CHANGELOG.md) for downstream integration.
+
 ### AWS and technology icons
 
 1. On the workspace, choose **Technologies** to start a component board. On an open board, choose **Tools → Technologies**. You can also use **Technologies** above the component search field in either editor.

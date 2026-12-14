@@ -1,6 +1,8 @@
 function fillTiles(){
 let term=$('search').value.trim().toLowerCase(),group=$('category').value;
 $('tiles').replaceChildren();
+$('category').hidden=!!term;
+if(term)return DiscoveryUI.search(term);
 let list=findPresets(term,group);
 $('count').textContent=term?list.length+' matches across all groups':list.length+' of '+catalog.length+' presets';
 for(let item of list)tile(item)

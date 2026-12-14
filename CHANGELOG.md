@@ -1,5 +1,35 @@
 # SketchPad changelog
 
+## 2026-12-15 — Unified component discovery
+
+Based on [355d389](https://github.com/nick-nguyen-ai/Draw-studio/commit/355d389d4ba9ee401eb51f604cb8e378eed72052) after PR #6.
+
+- Search all three catalogues from either editor. Query a workflow by name, choose a style or expand a section. Technical illustrations open in a separate Blank Canvas tab from Component Canvas. No current board content is passed through the link.
+- Accept a suggestion beside its source. Blank Canvas checks group bounds, tries alternate positions, then adjusts the view if required. Manual drops keep their coordinates. No connections are created implicitly.
+- Selected mapped cards and technology nodes offer up to three initial recommendations with reasons. Try Bedrock or Vector index. Use **Explore related** for more. This is curated coverage, not a learned model. Technical Sketch also offers alternative representations when mapped.
+- Mobile discovery headings are visible. Equal-count rotation now reaches all 52 illustrations. A partial group with the wrong number or kinds of parts no longer triggers recommendations.
+
+### Porting this update
+
+Choose exactly one baseline. Use the smaller update from PR #6 if both sketch scripts already exist with discovery metadata. Use the cumulative change from PR #4 ([fdcec27](https://github.com/nick-nguyen-ai/Draw-studio/commit/fdcec2745d578cc6fd729bb43e96f05ac5c4de1c)) if the internal branch has the blank editing update but neither new library script. For an intermediate or customised checkout, use the matching changes as a reference and merge by section. Never overwrite local catalogues, host navigation, access controls or the local storage configuration.
+
+| Files | Integration points |
+| --- | --- |
+| blank.html, components.html, tools/build.py | Load sketch-discovery.js, technical-sketch.js and discovery-ui.js in that order. Deploy the three files together. Preserve any internal asset prefixes. |
+| discovery-ui.js, controls.js, components.html | Shared search, per-editor insertion, explicit catalogue mappings, related choices and the component selection hook. Extend the mappings for local names. |
+| canvas.js | placeSymbols, addCard, tiles, Enter handling and drop. Keep existing Classic drag support. |
+| sketch-discovery.js | Collection queries, purpose ranking, edge validation, direction and daily rotation. |
+| technical-sketch.js, technology.js, studio.css | Group recognition, suggestions, placement, alternate representations, vendor results, visible headings and result styles. |
+| tests/discovery.cjs, tests/blank-editing.cjs | New browser checks plus a zoom-relative drag test. Run discovery after the existing editor browser tests in internal CI. |
+| README.md, TECHNICAL_SKETCH.md | User instructions, known boundaries and integration guidance. |
+
+If starting at PR #4, also port the entries below. The portable patches omit repository workflows. Use a clean branch, run `git apply --check FILE.patch` and apply with `git apply FILE.patch` only after a clean check. If a hunk fails, adapt it to the local equivalent. Run the Python checks in the previous entry, serve dist on loopback port 8123 and run the browser suites blank-editing, technical-sketch, discovery, technology and workspace with Node. Verify an internal preset, a legacy board and the host route manually. No new runtime dependency or server is required.
+
+## 2026-12-15 — PRs #5 and #6
+
+- [PR #5](https://github.com/nick-nguyen-ai/Draw-studio/pull/5) introduced 52 editable vector drawings, a design picker, grouped resizing and closed-stroke fills. Port blank.html, canvas.css, canvas.js, technical-sketch.js, tools/build.py and tests/technical-sketch.cjs.
+- [PR #6](https://github.com/nick-nguyen-ai/Draw-studio/pull/6) introduced sketch-discovery.js with 84 relationships, five collections and local history. Keep the optional primitive preset ID checks in studio.js and tools/diagrams.py in sync with the runtime. Update the picker, browser tests and build list together. Legacy untagged groups remain editable.
+
 ## 2026-12-14 — Blank canvas editing
 
 The baseline is [c6ce878](https://github.com/nick-nguyen-ai/Draw-studio/commit/c6ce8787c102b00b5bf59344045c2e78f7783707), the release with the technology library. This entry covers the single commit titled **Improve blank canvas label placement, nested selection and component search**.

@@ -53,6 +53,15 @@ const Tech = (() => {
           e.id,
         ].join(" "),
       );
+      if (
+        ["vector database", "vector db", "vector store"].includes(
+          q.trim().toLowerCase(),
+        ) &&
+        ["Pinecone", "Weaviate", "Qdrant", "Milvus", "Chroma"].includes(e.t)
+      ) {
+        matches.push({ e, score: 400 });
+        continue;
+      }
       if (!words.every((w) => hay.includes(norm(w)))) continue;
       const name = norm(e.t);
       const rank = pinned.indexOf(e.t);
@@ -156,7 +165,7 @@ const Tech = (() => {
       "</g>"
     );
   }
-  function open(add) {
+  function open(add, query = "") {
     const d = document.createElement("dialog");
     d.id = "techPicker";
     d.setAttribute("aria-labelledby", "techTitle");
@@ -223,6 +232,7 @@ const Tech = (() => {
       categories();
       paint();
     };
+    input.value = query;
     more.onclick = next;
     categories();
     paint();
