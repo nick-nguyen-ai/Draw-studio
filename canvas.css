@@ -556,3 +556,19 @@ form .close {
     max-height: calc(100dvh - 235px);
   }
 }
+
+/* Keep the existing compact mobile toolbar; the Components panel has the same entry. */
+@media (max-width: 610px) {
+  #designLibraries { display: none; }
+}
+#technicalSketchPicker .sketchTiles button:hover,
+#technicalSketchPicker .sketchTiles button:focus-visible {
+  border-color: #a9a0e5 !important;
+  background: #faf8ff;
+}
+#technicalSketchPicker select, #technicalSketchPicker input {
+  width: auto;
+  flex: 1 1 155px;
+  min-width: 0;
+  border: 1px solid #dededd;
+}
