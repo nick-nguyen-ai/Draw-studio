@@ -58,6 +58,7 @@ const DS = (() => {
       )
         fail("Invalid node ID");
       ids.add(n.id);
+      if ("preset" in n && (component || n.kind === "Component" || !str(n.preset, 64) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n.preset))) fail("Invalid preset identifier");
       if (
         ("tech" in n || "display" in n) &&
         (!(component || n.kind === "Component") || !Tech.valid(n))
