@@ -66,7 +66,7 @@ function paint() {
     section === "Favourites"
       ? favs.includes(o.key)
       : section === "Community"
-        ? o.key.startsWith("shared-draws/")
+        ? o.key.startsWith("shared-draws/") || o.key.startsWith("synced/")
         : o.key.startsWith("templates/"),
   );
   if (section === "Boards")

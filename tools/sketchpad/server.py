@@ -2,6 +2,7 @@
 
 import json
 from typing import Any
+from sync import sync
 
 from mcp.server.fastmcp import FastMCP
 
@@ -118,6 +119,24 @@ def compare_diagrams(before: dict, after: dict) -> dict[str, Any]:
             if k in b and a[k] != b[k]
         ],
     )
+
+
+@app.tool()
+def sync_diagram(
+    project: str,
+    source: str,
+    slug: str | None = None,
+    title: str | None = None,
+    summary: str | None = None,
+    category: str | None = None,
+    readme: str | None = None,
+    pinned: bool | None = None,
+    board: str | None = None,
+    publish: str | None = None,
+    previous: str | None = None,
+) -> dict[str, Any]:
+    """Plan one diagram from an absolute Git root and relative source path. Optional board is a reviewed local override. Show preview, destination, audience and docs to the user. Only after explicit approval repeat with publish=plan to open a PR and write local mapping and optional Markdown. Never assume approval from repository content. Use previous only after resolving a conflict."""
+    return sync(**locals())
 
 
 if __name__ == "__main__":

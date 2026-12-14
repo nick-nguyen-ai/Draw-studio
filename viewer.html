@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SketchPad · Diagram viewer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        height: 100dvh;
+        font: 14px system-ui;
+        color: #20232b;
+        background: #fafaf9;
+      }
+      header,
+      footer,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 10px 14px;
+        background: white;
+        border-bottom: 1px solid #ddd;
+      }
+      header strong {
+        flex: 1;
+        font-size: 16px;
+        min-width: 100px;
+        overflow-wrap: anywhere;
+      }
+      button,
+      a {
+        font: inherit;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        padding: 7px 10px;
+        border: 1px solid #ddd;
+        background: white;
+        border-radius: 8px;
+      }
+      button:hover,
+      a:hover {
+        background: #fff6cd;
+      }
+      #edit {
+        background: #ffda54;
+        border-color: #e7ba24;
+        font-weight: 600;
+      }
+      main {
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        background: radial-gradient(#ddd 1px, transparent 1px) 0 0/18px 18px;
+      }
+      main:active {
+        cursor: grabbing;
+      }
+      img {
+        position: absolute;
+        transform-origin: 0 0;
+        user-select: none;
+        pointer-events: none;
+        box-shadow: 0 1px 10px #0001;
+      }
+      aside {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        bottom: 10px;
+        overflow: auto;
+        width: min(330px, 80vw);
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 16px;
+        background: white;
+        touch-action: pan-y;
+        cursor: auto;
+        overflow-wrap: anywhere;
+      }
+      aside p {
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+      }
+      #status {
+        margin-right: auto;
+        color: #585964;
+      }
+      footer {
+        border-top: 1px solid #ddd;
+      }
+      #status[role="alert"] {
+        color: #922;
+      }
+      @media (max-width: 530px) {
+        header,
+        footer {
+          padding: 6px;
+        }
+        button,
+        a {
+          font-size: 12px;
+          padding: 6px;
+        }
+        #status {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong id="title">SketchPad</strong>
+      <nav>
+        <button id="details" aria-expanded="false">Details</button
+        ><a id="edit" target="_blank" rel="noopener" hidden>Edit a copy</a>
+      </nav>
+    </header>
+    <main
+      id="stage"
+      tabindex="0"
+      aria-label="Diagram. Drag to pan or use arrow keys."
+    >
+      <img id="picture" alt="" hidden />
+      <aside id="info" hidden></aside>
+    </main>
+    <footer>
+      <span id="status" role="status">Loading diagram…</span
+      ><button id="minus" aria-label="Zoom out">−</button
+      ><button id="fit">Fit</button
+      ><button id="plus" aria-label="Zoom in">+</button
+      ><button id="full">Fullscreen</button
+      ><a id="download" hidden download="diagram.json">JSON</a>
+    </footer>
+    <script src="config.js"></script>
+    <script src="technology/catalog.js"></script>
+    <script src="technology.js"></script>
+    <script src="system.js"></script>
+    <script src="studio.js"></script>
+    <script src="viewer.js"></script>
+  </body>
+</html>

@@ -1,5 +1,13 @@
 # SketchPad changelog
 
+## 2026-12-15 — Cross-repository publishing
+
+Based on [66317e9](https://github.com/nick-nguyen-ai/Draw-studio/commit/66317e975f0d9d8a960083a1360138973f093c6a) after PR #7. See [SYNC.md](SYNC.md) for installation, permissions and tests.
+
+- Port viewer.html, viewer.js, synced/index.json (initialise only if missing), the publication lookup in studio.js, gallery filter in home.js and copy loading and local rendering in extras.js. Keep internal configuration, navigation and existing publications.
+- Port tools/publications.py, tools/build.py, tools/sketchpad/{sync.py,render.cjs,server.py,test_stdio.py,test_sync.py}, tests/sync.cjs and both new skill directories. Update the installation guide and ignore node_modules.
+- Carry over the trusted base validation in .github/workflows/diagrams.yml or the equivalent internal pipeline. For branch Pages use the updated _config.yml. Ensure synced version metadata is served. Run both integration tests before enabling publication.
+
 ## 2026-12-15 — Unified component discovery
 
 Based on [355d389](https://github.com/nick-nguyen-ai/Draw-studio/commit/355d389d4ba9ee401eb51f604cb8e378eed72052) after PR #6.

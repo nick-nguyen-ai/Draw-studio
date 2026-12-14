@@ -1,6 +1,6 @@
 # SketchPad 2
 
-[Open SketchPad](https://nick-nguyen-ai.github.io/Draw-studio/) · [User manual](#user-manual) · [Install skills and MCP](#install-skills-and-mcp) · [Internal adoption guide](#internal-adoption-guide) · [Contribute a template](CONTRIBUTING.md)
+[Open SketchPad](https://nick-nguyen-ai.github.io/Draw-studio/) · [User manual](#user-manual) · [Install skills and MCP](#install-skills-and-mcp) · [Internal adoption guide](#internal-adoption-guide) · [Contribute a template](CONTRIBUTING.md) · [Sync across repositories](SYNC.md)
 
 SketchPad lets you sketch an idea, map a process or explain how a system works. **The web editor needs no installation.** The optional local tools help a coding assistant turn existing material into editable boards.
 
@@ -187,6 +187,7 @@ Choose the smallest setup that fits your work. **No database, SQL server, API ke
 | Ask a coding assistant to reconstruct a diagram | `sketchpad-import` plus a trusted local checkout. The skill can use the CLI when MCP is unavailable. |
 | Search components, generate and validate boards through an agent | Add the local `sketchpad` MCP server |
 | Prepare or submit a reusable example | `sketchpad-contribute`, Git, Python and authenticated GitHub CLI or an approved equivalent |
+| Publish a diagram from another project | [Cross-repository setup](SYNC.md), `sketchpad-sync`, `sketchpad-update`, local browser rendering and GitHub CLI |
 | Read Excel or recognise image text locally | Install the Python dependencies below. Image OCR also requires the Tesseract executable with English and orientation data. |
 
 ### 1. Get a reviewed copy
@@ -198,7 +199,7 @@ git clone https://github.com/nick-nguyen-ai/Draw-studio.git SketchPad
 cd SketchPad
 ```
 
-Keep the checkout at a stable location. Run the remaining commands from the directory containing `README.md`, `skills` and `tools`. Use one OS section and keep the same terminal open through registration. The scripts below copy both skill folders. To install just one, remove the other name from the list. Existing copies are left untouched.
+Keep the checkout at a stable location. Run the remaining commands from the directory containing `README.md`, `skills` and `tools`. Use one OS section and keep the same terminal open through registration. The scripts below copy all four skill folders. To install just one, remove the other names from the list. Existing copies are left untouched.
 
 ### 2A. Windows PowerShell
 
@@ -210,7 +211,7 @@ $skillRoot = Join-Path $HOME ".agents\skills"   # Codex
 # For Claude Code use this assignment instead
 # $skillRoot = Join-Path $HOME ".claude\skills"
 New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
-foreach ($name in @("sketchpad-import", "sketchpad-contribute")) {
+foreach ($name in @("sketchpad-import", "sketchpad-contribute", "sketchpad-sync", "sketchpad-update")) {
     $dest = Join-Path $skillRoot $name
     if (Test-Path -LiteralPath $dest) {
         Write-Warning "Already installed, skipped $dest"
@@ -241,7 +242,7 @@ skillRoot="$HOME/.agents/skills"   # Codex
 # For Claude Code use this assignment instead
 # skillRoot="$HOME/.claude/skills"
 mkdir -p "$skillRoot"
-for name in sketchpad-import sketchpad-contribute; do
+for name in sketchpad-import sketchpad-contribute sketchpad-sync sketchpad-update; do
   if [ -e "$skillRoot/$name" ]; then
     echo "Already installed, skipped $name"
     continue
@@ -261,7 +262,7 @@ server="$SKETCHPAD_HOME/tools/sketchpad/server.py"
 "$python" tools/sketchpad/test_stdio.py
 ```
 
-**Expected result on either OS** — The final line should say `MCP handshake, all 10 tools and invalid input passed`. This starts a real test client and server, then stops them. It verifies the local process independently of client configuration. If it fails, fix that before registering.
+**Expected result on either OS** — The final line should say `MCP handshake, all 11 tools and invalid input passed`. This starts a real test client and server, then stops them. It verifies the local process independently of client configuration. If it fails, fix that before registering.
 
 ### 3. Register the server with your client
 
@@ -324,7 +325,7 @@ Check the audience, content, labels, arrows and any hidden details. Authorise th
 ### Maintenance and troubleshooting
 
 - **Updating tools** — Review changes in your checkout before updating it. Reinstall the requirements if they changed and rerun the handshake. The skills are copies. Compare each installed folder with the new version and back up local changes before replacing it. Re-register MCP if either absolute path changed.
-- **Removing tools** — Remove the SketchPad entry with `codex mcp remove sketchpad` or `claude mcp remove sketchpad --scope user`. Move the two installed skill folders out of the client's skills directory. Leave unrelated settings and board files intact.
+- **Removing tools** — Remove the SketchPad entry with `codex mcp remove sketchpad` or `claude mcp remove sketchpad --scope user`. Move the installed skill folders out of the client's skills directory. Leave unrelated settings and board files intact.
 - **Client references** — [Codex skills](https://developers.openai.com/codex/skills/), [Codex MCP](https://developers.openai.com/codex/mcp/), [Claude Code skills](https://code.claude.com/docs/en/skills) and [Claude Code MCP](https://code.claude.com/docs/en/mcp).
 
 ### Troubleshooting
