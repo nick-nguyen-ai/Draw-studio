@@ -7,7 +7,7 @@ A native vector illustration pack for SketchPad's **Blank canvas**, inspired by 
 - Choose Technical Sketch, Classic, or Technology. Use search and category filters.
 - Click a symbol to insert it near the centre of the board. New symbols are offset when they would coincide with existing objects.
 - Drag any part of a grouped symbol to move it. Drag the lower-right selection handle to resize the whole group proportionally. Use Ctrl/Cmd+D to duplicate, Ctrl/Cmd+Shift+G to ungroup, then select individual primitives to edit text, lines and colour. Regroup when done.
-- The Clean and Sketch canvas modes remain independent of the library choice. Existing boards and JSON schema are unchanged.
+- The Clean and Sketch canvas modes remain independent of the library choice. Existing boards remain readable. New native symbols include an optional stable preset ID for discovery.
 - Save JSON to keep editable objects, or export SVG/PNG for publication.
 
 ## Scope
@@ -20,3 +20,12 @@ Add a named preset via `item(name, category, draw)` in `technical-sketch.js`. Us
 
 ## Verification
 The PR browser workflow builds the static distribution, checks all 52 presets through the browser validator, validates the generated native board using the contribution checker, exercises library switching, grouped editing, undo/redo, JSON import and SVG/PNG exports, and runs the existing blank-editing regression suite. It uploads screenshots and exported files for visual review. The screenshots are visual evidence, not an automated guarantee of aesthetic similarity.
+
+## Intelligent component discovery
+The Technical Sketch picker indexes all 52 concepts using names, aliases, descriptions and categories. Exact names and aliases rank ahead of token and prefix matches. The catalogue uses 84 curated directional relationships, with a plain-language explanation for every edge. Selecting a complete tagged illustration exposes at most three related components in the existing Properties panel; "Explore related" opens the fuller list. Concepts not already on the current board are preferred. No automatic insertion occurs.
+
+Five workflow-based collections help users browse by purpose (RAG, agentic workflow, safety and approval, asynchronous operations, knowledge systems). The picker also rotates underused concepts across categories and remembers five recently inserted presets locally. It records only preset IDs and insertion counts; no diagram text or network telemetry. When local persistence is disabled, discovery history is session-only.
+
+The optional `preset` field on native primitives is a stable concept identifier, not a rendered label. It persists through resize, duplicate, save and import. Legacy untagged groups remain editable but do not get inferred recommendations. Mixed groups and ungrouped primitives do not receive group-level suggestions. Classic and Technology remain browsable through their existing indexes; semantic relationships and discovery history currently cover Technical Sketch only.
+
+To add a Technical Sketch preset, register its stable ID, aliases and description in `sketch-discovery.js` as well as its drawing in `technical-sketch.js`. Add meaningful graph edges and update coverage tests. Do not rename existing concept IDs. Relationships are curated, not learned from usage; local usage affects discovery exposure, not the factual relationship graph. The index is entirely deterministic and offline.
