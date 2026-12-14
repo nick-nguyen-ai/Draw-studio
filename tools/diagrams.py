@@ -81,7 +81,9 @@ def blank(o):
     wire = k in ("Line", "Arrow")
     movable = k in ("Rectangle", "Rounded", "Ellipse", "Diamond", "Triangle", "Hexagon", "Note")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" labelPos" if movable else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+           "group lock dash" + (" preset" if k != "Component" else "") + (" labelPos" if movable else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+    if "preset" in o:
+        require(type(o["preset"]) is str and len(o["preset"]) <= 64 and re.fullmatch(SLUG, o["preset"]), "invalid preset identifier")
     if "labelPos" in o:
         pos = o["labelPos"]
         require(type(pos) is list and len(pos) == 2 and all(number(v) and abs(v) <= 0.5 for v in pos),
