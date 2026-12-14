@@ -8,7 +8,7 @@ const TechnicalSketch = (() => {
   function build(entry,x=0,y=0) {
     const nodes=[], group=id();
     function base(kind,a,b,w,h,t="",props={}) {
-      const o={...make(kind,x+a,y+b,w,h,t),ink,font:"Hand",group,...props};
+      const o={...make(kind,x+a,y+b,w,h,t),ink,font:"Hand",group,preset:entry.id,...props};
       nodes.push(o);return o;
     }
     const rect=(a,b,w,h,fill="none",dash=false,rounded=false,strokeColor=ink)=>base(rounded?"Rounded":"Rectangle",a,b,w,h,"",{fill,dash,ink:strokeColor});
@@ -107,46 +107,131 @@ const TechnicalSketch = (() => {
   item("Exception","Flow & systems",a=>{a.base("Triangle",0,-7,88,76,"!",{fill:colors.pink,size:26});a.label();});
   item("Table","Data & retrieval",a=>{a.rect(0,-6,100,70,colors.white);a.rect(0,-31,100,20,colors.blue);for(const x of [-17,17])a.path([[x,-41],[x,29]]);for(const y of [-7,10])a.path([[-50,y],[50,y]]);a.label();});
   item("Image / media","Data & retrieval",a=>{a.rect(0,-5,100,72,colors.blue,false,true);a.circle(24,-24,14,14,colors.yellow);a.path([[-46,25],[-14,-8],[4,11],[22,-3],[47,25]]);a.label();});
-  return {entries,build};
+  return {entries:SketchDiscovery.prepare(entries),build};
 })();
 (() => {
   const picker=document.createElement("dialog");
   picker.id="technicalSketchPicker";
-  picker.style.cssText="width:min(760px,94vw);max-height:82vh;padding:18px;overflow:auto";
-  picker.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Design libraries</h2><button aria-label="Close">×</button></div><p>Choose a library. Technical symbols are grouped editable vector shapes.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select aria-label="Design library"><option value="sketch">Technical Sketch</option><option value="classic">Classic</option><option value="technology">Technology</option></select><input type="search" placeholder="Find a component…" aria-label="Search library"><select aria-label="Sketch category"><option value="">All categories</option></select></div><div class="sketchTiles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;margin-top:12px"></div>';
+  picker.style.cssText="width:min(960px,94vw);max-height:85vh;padding:18px;overflow:auto";
+  picker.innerHTML='<div class="discoveryHeading"><h2>Design libraries</h2><button aria-label="Close">×</button></div><p>Discover technical concepts or browse visual styles. All symbols remain editable.</p><div class="discoveryControls"><select aria-label="Design library"><option value="sketch">Technical Sketch</option><option value="classic">Classic</option><option value="technology">Technology</option></select><input type="search" placeholder="Search names, synonyms or purpose…" aria-label="Search library"><select aria-label="Sketch category"><option value="">All categories</option></select></div><section class="discoveryExplore" aria-label="Discover components"></section><div class="discoveryStatus" role="status"></div><div class="sketchTiles"></div>';
   document.body.append(picker);
-  const [library,category]=picker.querySelectorAll("select"),input=picker.querySelector("input"),grid=picker.querySelector(".sketchTiles");
+  const [library,category]=picker.querySelectorAll("select"),input=picker.querySelector("input"),grid=picker.querySelector(".sketchTiles"),
+    explore=picker.querySelector(".discoveryExplore"),status=picker.querySelector(".discoveryStatus");
+  const entries=TechnicalSketch.entries, byId=new Map(entries.map(e=>[e.id,e]));
+  let filter=null, counts={}, recent=[];
+  const storageKey="draw2.discovery.v1:"+location.pathname+":"+DS.cfg.scope;
+  try {
+    if(DS.cfg.local){
+      const data=JSON.parse(localStorage.getItem(storageKey)||"{}");
+      for(const e of entries) if(Number.isFinite(data.counts?.[e.id]))counts[e.id]=Math.max(0,Math.min(100000,data.counts[e.id]));
+      recent=Array.isArray(data.recent)?data.recent.filter(id=>byId.has(id)).slice(0,5):[];
+    }
+  }catch{}
+  function record(entry){
+    counts[entry.id]=Math.min(100000,(counts[entry.id]||0)+1);
+    recent=[entry.id,...recent.filter(id=>id!==entry.id)].slice(0,5);
+    try{if(DS.cfg.local)localStorage.setItem(storageKey,JSON.stringify({counts,recent}));}catch{}
+  }
   function categories(){
     category.replaceChildren(new Option("All categories",""));
-    const names=library.value==="sketch"?new Set(TechnicalSketch.entries.map(e=>e.category)):Object.keys(groups);
+    const names=library.value==="sketch"?new Set(entries.map(e=>e.category)):Object.keys(groups);
     for(const c of names)category.add(new Option(c,c));
   }
   categories();
   function add(entry,x=cx,y=cy) {
     let nodes=TechnicalSketch.build(entry,x,y);
     while(nodes.some(n=>objects().some(o=>Math.abs(o.x-n.x)<2&&Math.abs(o.y-n.y)<2))){x+=32;y+=32;nodes=TechnicalSketch.build(entry,x,y);}
-    if(objects().length+nodes.length>1000){say("Board object limit reached");return;}
+    if(objects().length+nodes.length>1000){if(picker.open)picker.close();say("Board object limit reached");return;}
     change(()=>{objects().push(...nodes);selected=nodes.map(n=>n.id);tool="Select";});
-    picker.close();hide();
+    record(entry);
+    if(picker.open)picker.close();hide();
   }
-  function paint(){
-    grid.replaceChildren();category.hidden=library.value==="technology";input.hidden=library.value==="technology";
-    if(library.value==="technology"){const b=document.createElement("button");b.textContent="Browse technology icons";b.onclick=()=>{picker.close();Tech.open(addCard);};grid.append(b);return;}
-    const q=input.value.toLowerCase().trim();
-    const entries=library.value==="sketch"?TechnicalSketch.entries.filter(e=>(!category.value||e.category===category.value)&&(e.name+" "+e.category).toLowerCase().includes(q)):(q?findPresets(q,""):catalog).filter(e=>!category.value||e.group===category.value);
-    for(const e of entries){
-      const b=document.createElement("button");b.style.cssText="border:1px solid #dededd;display:flex;flex-direction:column;white-space:normal;min-height:108px";
-      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("width","126");svg.setAttribute("height","90");svg.setAttribute("viewBox",library.value==="sketch"?"-115 -65 230 145":"-132 -64 264 128");
-      svg.innerHTML=library.value==="sketch"?TechnicalSketch.build(e).map(render).join("").replaceAll(' filter="url(#rough)"',""):shapeArt(e.k,false,true);
-      b.append(svg,document.createTextNode(e.name||e.t));b.onclick=()=>{if(library.value==="sketch")add(e);else{picker.close();addCard(e);}};
-      grid.append(b);
+  function button(label,action,title){
+    const b=document.createElement("button");b.type="button";b.textContent=label;
+    if(title)b.title=title;b.onclick=action;return b;
+  }
+  function preview(entry){
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("width","126");svg.setAttribute("height","90");svg.setAttribute("viewBox","-115 -65 230 145");
+    svg.setAttribute("aria-hidden","true");
+    svg.innerHTML=TechnicalSketch.build(entry).map(render).join("").replaceAll(' filter="url(#rough)"',"");
+    return svg;
+  }
+  function tile(e,isSketch,reason){
+    const b=button("",()=>{if(isSketch)add(e);else{picker.close();addCard(e);}});
+    b.setAttribute("aria-label",e.name||e.t);
+    b.title=isSketch?e.description:e.t;
+    const svg=isSketch?preview(e):document.createElementNS("http://www.w3.org/2000/svg","svg");
+    if(!isSketch){
+      svg.setAttribute("width","126");svg.setAttribute("height","90");svg.setAttribute("viewBox","-132 -64 264 128");svg.innerHTML=shapeArt(e.k,false,true);
     }
-    if(!entries.length)grid.textContent="No matching components";
+    const title=document.createElement("strong");title.textContent=e.name||e.t;
+    b.append(svg,title);
+    if(isSketch){const sub=document.createElement("span");sub.className="discoveryDescription";sub.textContent=reason||e.description;b.append(sub);}
+    return b;
   }
+  function showFilter(label,ids,reasons=new Map()){
+    library.value="sketch";categories();input.value="";category.value="";
+    filter={label,ids,reasons};paint();
+  }
+  function section(label,items){
+    const row=document.createElement("div");row.className="discoveryChips";
+    const h=document.createElement("strong");h.textContent=label;
+    row.append(h,...items);explore.append(row);
+  }
+  function present(){return new Set(objects().map(n=>n.preset).filter(Boolean));}
+  function paint(){
+    grid.replaceChildren();explore.replaceChildren();status.replaceChildren();
+    const sketch=library.value==="sketch",tech=library.value==="technology";
+    category.hidden=tech;input.hidden=tech;
+    if(tech){grid.append(button("Browse technology icons",()=>{picker.close();Tech.open(addCard);}));return;}
+    const q=input.value.trim();
+    if(sketch&&!q&&!category.value&&!filter){
+      section("Explore by purpose",SketchDiscovery.patterns.map(p=>button(p.name,()=>showFilter(p.name,p.ids),p.ids.map(id=>byId.get(id).name).join(", "))));
+      section("Discover something new",SketchDiscovery.explore(entries,counts).map(e=>button(e.name,()=>showFilter(e.name,[e.id,...SketchDiscovery.related(e.id,6).map(r=>r.id)]),e.description)));
+      if(recent.length)section("Recently used",recent.map(id=>button(byId.get(id).name,()=>add(byId.get(id)),byId.get(id).description)));
+    }
+    const results=sketch?(filter?filter.ids.map(id=>byId.get(id)).filter(Boolean):SketchDiscovery.search(entries,q,category.value)):(q?findPresets(q.toLowerCase(),""):catalog).filter(e=>!category.value||e.group===category.value);
+    status.append(document.createTextNode((filter?filter.label+" · ":"")+results.length+" components"));
+    if(filter)status.append(button("Show all",()=>{filter=null;paint();}));
+    for(const e of results)grid.append(tile(e,sketch,filter?.reasons.get(e.id)));
+    if(!results.length)grid.textContent="No matching components. Try a broader purpose or synonym.";
+  }
+  function openRelated(id){
+    const e=byId.get(id);if(!e)return;
+    const links=SketchDiscovery.related(id,100,present());
+    showFilter("Related to "+e.name,links.map(x=>x.id),new Map(links.map(x=>[x.id,x.reason])));
+    if(!picker.open)picker.showModal();
+  }
+  // Only a complete, recognisable native group gets contextual suggestions.
+  // Identity survives label edits, duplicate, resize, JSON export and reload.
+  window.refreshSketchSuggestions=()=>{
+    const props=$("props");
+    props.querySelector(".sketchRelated")?.remove();
+    const os=chosen(), first=os[0];
+    if(!first?.preset||!first.group||!byId.has(first.preset)||
+       !os.every(n=>n.preset===first.preset&&n.group===first.group)||
+       objects().filter(n=>n.group===first.group).length!==os.length)return;
+    const links=SketchDiscovery.related(first.preset,3,present());
+    if(!links.length)return;
+    const panel=document.createElement("section");panel.className="sketchRelated";
+    const h=document.createElement("strong");h.textContent="Suggested components";
+    panel.append(h);
+    for(const link of links){
+      const e=byId.get(link.id), b=button("+ "+e.name,()=>add(e),link.reason);
+      b.setAttribute("aria-label","Add related "+e.name);
+      const reason=document.createElement("small");reason.textContent=link.reason;
+      const row=document.createElement("div");row.append(b,reason);panel.append(row);
+    }
+    panel.append(button("Explore related",()=>openRelated(first.preset)));
+    props.insertBefore(panel,props.children[1]||null);
+  };
   picker.querySelector("button").onclick=()=>picker.close();
-  library.onchange=()=>{categories();input.value="";paint();};category.onchange=input.oninput=paint;
-  const open=()=>{paint();picker.showModal();};
+  library.onchange=()=>{filter=null;categories();input.value="";paint();};
+  category.onchange=input.oninput=()=>{filter=null;paint();};
+  const open=()=>{filter=null;paint();if(!picker.open)picker.showModal();};
   const btn=document.createElement("button");btn.textContent="Libraries";btn.title="Design libraries";btn.setAttribute("aria-label","Design libraries");btn.id="designLibraries";btn.onclick=open;
   $("library").after(btn);
-  const shortcut=document.createElement("button");shortcut.textContent="Design libraries…";shortcut.onclick=()=>{hide();open();};$("catalog").append(shortcut);
+  const shortcut=button("Design libraries…",()=>{hide();open();});$("catalog").append(shortcut);
+  window.refreshSketchSuggestions();
 })();

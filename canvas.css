@@ -572,3 +572,23 @@ form .close {
   min-width: 0;
   border: 1px solid #dededd;
 }
+
+/* Discovery stays inside the library and the existing properties panel. */
+#technicalSketchPicker .discoveryHeading {display:flex;align-items:center;justify-content:space-between}
+#technicalSketchPicker .discoveryHeading h2 {margin:0}
+#technicalSketchPicker .discoveryControls {display:flex;gap:8px;flex-wrap:wrap}
+#technicalSketchPicker .discoveryChips {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+#technicalSketchPicker .discoveryChips strong {font-size:12px;letter-spacing:0;min-width:150px}
+#technicalSketchPicker .discoveryChips button {background:#f5f5f4;border:1px solid #e3e2e0;font-size:12px;white-space:normal;text-align:left}
+#technicalSketchPicker .discoveryStatus {display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#555;margin:14px 0 5px}
+#technicalSketchPicker .sketchTiles {display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+#technicalSketchPicker .sketchTiles button {display:flex;flex-direction:column;justify-content:start;border:1px solid #dededd;min-height:144px;white-space:normal;text-align:center;gap:4px}
+#technicalSketchPicker .sketchTiles strong {display:block;font-size:13px;letter-spacing:0}
+#technicalSketchPicker .discoveryDescription {font-size:11px;line-height:1.3;color:#62626c}
+#props .sketchRelated {border-bottom:1px solid #e4e4e2;padding:6px 0 10px}
+#props .sketchRelated strong {display:block;font-size:12px;letter-spacing:0;margin:3px 0}
+#props .sketchRelated div {display:block;margin-bottom:3px}
+#props .sketchRelated small {display:block;font-size:10px;line-height:1.25;color:#69696e;padding:0 7px}
+#props .sketchRelated button {white-space:normal;text-align:left}
+#props .sketchRelated > button {color:#5041ad;font-weight:600}
+@media(max-width:610px){#technicalSketchPicker .sketchTiles {grid-template-columns:repeat(2,minmax(0,1fr))}#technicalSketchPicker .discoveryChips strong {width:100%}#technicalSketchPicker .sketchTiles svg {max-width:100%}}

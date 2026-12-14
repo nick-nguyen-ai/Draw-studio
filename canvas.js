@@ -602,6 +602,7 @@ function refresh() {
   $("name").value = doc.name;
   draw();
   properties();
+  window.refreshSketchSuggestions?.();
 }
 function edit(o) {
   if (!o || o.kind === "Pen" || o.lock) return;
