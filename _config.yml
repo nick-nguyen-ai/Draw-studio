@@ -9,4 +9,5 @@ exclude:
   - tests
   - skills
   - dist
-  - "**/meta.json"
+  - "templates/**/meta.json"
+  - "shared-draws/**/meta.json"

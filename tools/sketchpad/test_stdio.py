@@ -80,6 +80,12 @@ async def test():
             "report"
         ]["edges"] == 1
         assert (await client.call_tool("validate_diagram", {"board": {}})).isError
+        assert (
+            await client.call_tool(
+                "sync_diagram", {"project": ".", "source": "missing.json"}
+            )
+        ).isError
+        seen.add("sync_diagram")
         assert expected == seen
         print("MCP handshake, all", len(seen), "tools and invalid input passed")
 

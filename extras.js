@@ -170,10 +170,11 @@
         setDocument(record.data, true);
         status("✓ Saved locally");
       } else if (q) {
-        let entry = (await DS.gallery()).find(
+        const pinned=/^synced\/([a-z0-9-]+\/[a-z0-9-]+)\/v\/([a-f0-9]{64})$/.exec(q)
+        let entry = pinned?await DS.publication(pinned[1],pinned[2]):(await DS.gallery()).find(
           (o) => o.key === q && o.editor === editor,
         );
-        if (!entry)
+        if (!entry || entry.editor!==editor)
           fail("This example is unavailable. Choose another from the gallery.");
         let d = await DS.template(entry);
         source = q;
@@ -381,6 +382,11 @@
       ],
       html: svg(true),
     };
+  }
+  // Dedicated local preview process. Never expose board replacement on hosted pages.
+  if(location.protocol==="file:" && query.has("render"))window.publicationArtwork=board=>{
+    setDocument(board,true)
+    return artwork()
   }
   const svgFile = () => {
     let a = artwork();

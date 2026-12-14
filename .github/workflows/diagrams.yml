@@ -26,6 +26,13 @@ jobs:
             git show "$BASE:tools/diagrams.py" > "$RUNNER_TEMP/base-rules.py"
             python3 -I "$RUNNER_TEMP/base-rules.py" check --base "$BASE"
           fi
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:tools/publications.py"; then
+            mkdir -p "$RUNNER_TEMP/sync-base"
+            for name in diagrams publications; do
+              git show "$BASE:tools/$name.py" > "$RUNNER_TEMP/sync-base/$name.py"
+            done
+            python3 -I -c 'import sys;sys.path.insert(0,sys.argv[1]);import publications;publications.check(base=sys.argv[2])' "$RUNNER_TEMP/sync-base" "$BASE"
+          fi
           python3 -I tools/diagrams.py check
           python3 -I tools/diagrams.py test
           python3 -I tools/test_catalog.py

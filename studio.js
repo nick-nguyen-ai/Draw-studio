@@ -210,12 +210,32 @@ const DS = (() => {
     if (!r.ok) fail("Could not load " + path);
     return r.json();
   }
+  const publicationId=/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/
+  function publishedRow(id,meta,revision){
+    if(!on("community")||!publicationId.test(id)||!/^[a-f0-9]{64}$/.test(revision)||!["component","blank"].includes(meta.editor)||!str(meta.title,70)||!str(meta.summary,240))fail("Invalid publication")
+    return {...meta,revision,key:"synced/"+id+"/v/"+revision}
+  }
+  async function publication(id,revision){
+    if(!on("community")||!publicationId.test(id))fail("Unknown publication")
+    if(revision===null){
+      const row=(await json("synced/index.json"))[id]
+      return publishedRow(id,row,row?.revision)
+    }
+    if(!/^[a-f0-9]{64}$/.test(revision))fail("Invalid revision")
+    return publishedRow(id,await json("synced/"+id+"/v/"+revision+"/meta.json"),revision)
+  }
   async function gallery() {
     const rows = await json("catalog.json");
+    if(on("community")){
+      try{
+        const synced=await json("synced/index.json")
+        for(const [id,row] of Object.entries(synced))rows.push(publishedRow(id,row,row.revision))
+      }catch{console.warn("Publication index unavailable")}
+    }
     return rows.filter(
       (v) =>
         typeof v.key === "string" &&
-        /^(templates|shared-draws\/(teams|individuals)\/[a-z0-9-]+)\/[a-z0-9-]+$/.test(
+        /^(synced\/[a-z0-9-]+\/[a-z0-9-]+\/v\/[a-f0-9]{64}$|(?:templates|shared-draws\/(teams|individuals)\/[a-z0-9-]+)\/[a-z0-9-]+)$/.test(
           v.key,
         ) &&
         ["blank", "component"].includes(v.editor) &&
@@ -390,6 +410,7 @@ const DS = (() => {
     list,
     packs,
     gallery,
+    publication,
     template,
     link,
     saveFile,
