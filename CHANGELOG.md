@@ -1,5 +1,13 @@
 # SketchPad changelog
 
+## 2026-12-16 — Blank canvas text alignment
+
+Based on [20711a7](https://github.com/nick-nguyen-ai/Draw-studio/commit/20711a718e123a307d0af34d5dd7873134ce93b6) after PR #9.
+
+- Port the Edit text controls in `blank.html` and `canvas.css`, the editor, properties and SVG rendering changes in `canvas.js`, and style copying in `extras.js`.
+- Include both validators in `studio.js` and `tools/diagrams.py` before sharing new boards. Optional `textAlign` accepts left, center and right on text boxes, notes and shape labels. Existing boards default to centre. No migration is needed.
+- Run `tests/blank-editing.cjs` and the diagram validation tests. Check multiline alignment, dragged labels, undo, cancellation, reload and export. See the Blank canvas section of `README.md` for usage.
+
 ## 2026-12-16 — Blank canvas connectors inside containers
 
 Based on [2ce3d23](https://github.com/nick-nguyen-ai/Draw-studio/commit/2ce3d23522e3be3d1c9979be4130688c3abda59a) after PR #8.

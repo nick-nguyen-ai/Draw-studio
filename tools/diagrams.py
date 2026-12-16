@@ -81,9 +81,11 @@ def blank(o):
     wire = k in ("Line", "Arrow")
     movable = k in ("Rectangle", "Rounded", "Ellipse", "Diamond", "Triangle", "Hexagon", "Note")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" preset" if k != "Component" else "") + (" labelPos" if movable else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+           "group lock dash" + (" preset" if k != "Component" else "") + (" labelPos" if movable else "") + (" textAlign" if movable or k == "Text" else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
     if "preset" in o:
         require(type(o["preset"]) is str and len(o["preset"]) <= 64 and re.fullmatch(SLUG, o["preset"]), "invalid preset identifier")
+    if "textAlign" in o:
+        require(o["textAlign"] in ("left", "center", "right"), "invalid text alignment")
     if "labelPos" in o:
         pos = o["labelPos"]
         require(type(pos) is list and len(pos) == 2 and all(number(v) and abs(v) <= 0.5 for v in pos),
@@ -247,7 +249,9 @@ def test():
     invalid = [dict(base, nodes=[node, node]), dict(base, edges=[dict(id=2,a=1,b=3,t="")]),
                dict(base, nodes=[]), dict(base, nodes=[dict(node,k=16)]),
                dict(base, nodes=[dict(node,t="x"*25)])]
-    for bad in [dict(labelPos=[1,0]), dict(labelPos=[True,0]), dict(labelPos=[]),
+    for alignment in ("left", "center", "right"):
+        validate(dict(board, nodes=[dict(shape, kind="Text", t="Title", textAlign=alignment)]))
+    for bad in [dict(textAlign="justify"), dict(kind="Arrow",textAlign="left"), dict(labelPos=[1,0]), dict(labelPos=[True,0]), dict(labelPos=[]),
                 dict(kind="Text", labelPos=[0,0]), dict(ink="red"), dict(kind="Arrow",a="bad"), dict(w=0), dict(t="<svg>"),
                 dict(x=float("inf")), dict(html="x"), dict(font="custom"), dict(points=[[0,1]])]:
         invalid.append(dict(board, nodes=[dict(shape, **bad)]))
@@ -257,7 +261,7 @@ def test():
         except ValueError:
             continue
         raise ValueError(f"negative test {i} failed")
-    print(f"Passed 3 valid and {len(invalid)} invalid document tests")
+    print(f"Passed 6 valid and {len(invalid)} invalid document tests")
 
 
 if __name__ == "__main__":

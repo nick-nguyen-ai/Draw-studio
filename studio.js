@@ -72,6 +72,12 @@ const DS = (() => {
         continue;
       }
       if (
+        "textAlign" in n &&
+        (["Component", "Line", "Arrow", "Pen"].includes(n.kind) ||
+          !["left", "center", "right"].includes(n.textAlign))
+      )
+        fail("Invalid text alignment");
+      if (
         "labelPos" in n &&
         (![
           "Rectangle",

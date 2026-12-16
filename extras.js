@@ -1052,7 +1052,10 @@
             if (!chosen().length) fail("Select target shapes first");
             change(() => {
               for (let o of chosen())
-                if (!o.lock && o.kind !== "Component")
+                if (!o.lock && o.kind !== "Component") {
+                  if (canAlignText(o) && canAlignText(paint)) {
+                    setTextAlignment(o, paint.textAlign);
+                  }
                   for (let k of [
                     "ink",
                     "fill",
@@ -1063,6 +1066,7 @@
                     "dash",
                   ])
                     o[k] = paint[k];
+                }
             });
             panel.close();
           });
