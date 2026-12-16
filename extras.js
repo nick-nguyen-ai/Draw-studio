@@ -926,14 +926,9 @@
   function layers() {
     show(
       "Layers",
-      '<p>Select an object to locate it. Connectors stay behind shapes. The first object in each group is on top.</p><div id="layers"></div>',
+      '<p>Select an object to locate it. Connectors appear above enclosing shapes. The top object is listed first.</p><div id="layers"></div>',
     );
-    for (let o of [
-      ...objects()
-        .filter((o) => !wire(o))
-        .reverse(),
-      ...objects().filter(wire).reverse(),
-    ]) {
+    for (let o of paintOrder().reverse()) {
       let row = document.createElement("p");
       row.className = "actions";
       row.id = "layer-" + o.id;

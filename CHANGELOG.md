@@ -1,5 +1,13 @@
 # SketchPad changelog
 
+## 2026-12-16 — Blank canvas connectors inside containers
+
+Based on [2ce3d23](https://github.com/nick-nguyen-ai/Draw-studio/commit/2ce3d23522e3be3d1c9979be4130688c3abda59a) after PR #8.
+
+- Port the shared drawing order and endpoint handling in `canvas.js` with the matching Layers list in `extras.js`. Lines and arrows now appear above containers covering their endpoints on the canvas and in new exports. Existing attachments remain intact. No file migration is required.
+- Update `blank.html` and `README.md` for Alt or Option to place free endpoints. Drag a handle to reconnect an arrow that was previously attached to the wrong object.
+- Run `tests/blank-editing.cjs` against the static build. It checks both directions across two filled containers, movement, text targets, free endpoints and reconnection.
+
 ## 2026-12-15 — Cross-repository publishing
 
 Based on [66317e9](https://github.com/nick-nguyen-ai/Draw-studio/commit/66317e975f0d9d8a960083a1360138973f093c6a) after PR #7. See [SYNC.md](SYNC.md) for installation, permissions and tests.

@@ -503,15 +503,34 @@ function render(o) {
   }
   return `<g data-key="${o.id}" transform="${transform}" opacity="${o.opacity}">${hit}<g fill="${fill}" stroke="${ink}" stroke-width="${o.width}" stroke-linejoin="round" stroke-linecap="round" ${o.dash ? 'stroke-dasharray="8 6"' : ""} ${doc.sketch && !wire(o) ? 'filter="url(#rough)"' : ""}>${art}</g>${text}</g>`;
 }
+// Raise each connector just above the containers covering its endpoints.
+// Keep unrelated foreground shapes above it and leave the stored order intact.
+function paintOrder() {
+  const shapes = objects().filter((o) => !wire(o));
+  const slots = new Map();
+  for (const line of objects().filter(wire)) {
+    const [start, end] = ends(line);
+    let slot = shapes.length;
+    while (slot > 0) {
+      const o = shapes[slot - 1];
+      if (
+        o.id !== line.a && o.id !== line.b && !stroke(o) &&
+        (containsPoint(o, ...start) || containsPoint(o, ...end))
+      ) break;
+      slot--;
+    }
+    if (!slots.has(slot)) slots.set(slot, []);
+    slots.get(slot).push(line);
+  }
+  const order = slots.get(0) || [];
+  shapes.forEach((o, i) => {
+    order.push(o);
+    if (slots.has(i + 1)) order.push(...slots.get(i + 1));
+  });
+  return order;
+}
 function art() {
-  return (
-    defs +
-    objects().filter(wire).map(render).join("") +
-    objects()
-      .filter((o) => !wire(o))
-      .map(render)
-      .join("")
-  );
+  return defs + paintOrder().map(render).join("");
 }
 // Resizing a native illustration keeps all its independent primitives editable.
 function resizeGroup() {
@@ -872,15 +891,14 @@ function coords(e) {
     cy + (e.clientY - innerHeight / 2) / z,
   ];
 }
-function under(x, y) {
-  return objects()
-    .slice()
-    .reverse()
-    .find((o) => {
-      if (stroke(o)) return false;
-      let [u, v] = rotate([x - o.x, y - o.y], -o.angle);
-      return Math.abs(u) <= o.w / 2 && Math.abs(v) <= o.h / 2;
-    });
+function containsPoint(o, x, y) {
+  let u = x - o.x, v = y - o.y;
+  if (o.angle) [u, v] = rotate([u, v], -o.angle);
+  return Math.abs(u) <= o.w / 2 && Math.abs(v) <= o.h / 2;
+}
+function under(x, y, free) {
+  if (free) return;
+  return objects().slice().reverse().find((o) => !stroke(o) && containsPoint(o, x, y));
 }
 // Both selection paths use the same full-enclosure rule in board coordinates.
 function enclosed([l, t, r, b], base = []) {
@@ -945,7 +963,7 @@ paper.onpointerdown = (e) => {
     g.obj = v;
     g.mode = "create";
     if (wire(v)) {
-      v.a = under(x, y)?.id;
+      v.a = under(x, y, e.altKey)?.id;
       v.w = 0;
       v.h = 0;
     }
@@ -1080,13 +1098,13 @@ paper.onpointermove = (e) => {
       o.y = round(y);
       o.w = v.w + v.x - o.x;
       o.h = v.h + v.y - o.y;
-      o.a = under(x, y)?.id;
+      o.a = under(x, y, e.altKey)?.id;
       break;
     }
     case "end":
       o.w = round(x) - o.x;
       o.h = round(y) - o.y;
-      o.b = under(x, y)?.id;
+      o.b = under(x, y, e.altKey)?.id;
       break;
     case "create":
       if (o.kind === "Pen") {
@@ -1095,7 +1113,7 @@ paper.onpointermove = (e) => {
       } else if (wire(o)) {
         o.w = round(x) - o.x;
         o.h = round(y) - o.y;
-        o.b = under(x, y)?.id;
+        o.b = under(x, y, e.altKey)?.id;
         if (o.a === o.b) o.b = undefined;
       } else {
         dx = round(x) - round(g.x);

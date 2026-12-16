@@ -171,6 +171,87 @@ const { chromium } = require("playwright"),
     await p.fill("#search", "LLM");
     await p.locator("#tiles button").first().click();
     assert.equal((await nodes()).length, 6);
+    // A child inside a filled lane inside a larger, dashed frame.
+    await p.setViewportSize({ width: 1360, height: 800 });
+    await p.goto("http://127.0.0.1:8123/blank.html?new=1");
+    await p.waitForFunction(() => !document.body.inert);
+    await rect(300, 350, 1000, 680);
+    await rect(400, 400, 940, 570);
+    await rect(510, 460, 610, 500);
+    await rect(460, 150, 660, 250);
+    await p.evaluate(() => {
+      doc.nodes[0].dash = true;
+      doc.nodes[0].lock = true;
+      doc.nodes[3].t = "Level 1";
+      refresh();
+    });
+    const connect = async (...coords) => {
+      await p.click("[aria-label=Arrow]");
+      await drag(...coords);
+    };
+    await connect(560, 480, 560, 200);
+    const [, , child, target, arrow] = await nodes();
+    assert.equal(arrow.a, child.id);
+    assert.equal(arrow.b, target.id);
+    const topAt = (x, y) =>
+      p.evaluate(
+        ([a, b]) =>
+          document.elementFromPoint(a, b)?.closest("[data-key]")?.dataset.key,
+        [x, y],
+      );
+    await p.mouse.click(1060, 320);
+    assert.equal(await topAt(560, 433), arrow.id, "Arrow hidden inside lane");
+    assert.equal(await topAt(560, 380), arrow.id, "Arrow hidden inside frame");
+    await drag(560, 480, 640, 480);
+    assert.equal(
+      await p.evaluate(() => ends(doc.nodes[4])[0][0] > doc.nodes[3].x),
+      true,
+    );
+    await connect(560, 200, 640, 480);
+    const reverse = (await nodes()).at(-1);
+    assert.equal(reverse.b, child.id);
+    assert.equal(reverse.a, target.id);
+    await drag(480, 165, 520, 165);
+    assert.equal((await nodes())[3].x, target.x + 40);
+    assert.deepEqual(
+      await p.evaluate(() => ends(doc.nodes[4])),
+      await p.evaluate(() => ends(doc.nodes[5]).reverse()),
+    );
+    await p.evaluate(() => {
+      const text = make(
+        "Text",
+        cx + (830 - innerWidth / 2) / z,
+        cy - 200 / z,
+        120,
+        44,
+        "Level 1",
+      );
+      insert(text);
+    });
+    await connect(640, 480, 830, 200);
+    let board = await nodes();
+    assert.equal(board.at(-1).b, board.at(-2).id);
+    assert.equal(board.at(-1).a, child.id);
+    // Free endpoints inside a filled lane should remain visible and selectable.
+    await p.click("[aria-label=Arrow]");
+    await p.keyboard.down("Alt");
+    await drag(740, 510, 850, 510);
+    await p.keyboard.up("Alt");
+    const free = (await nodes()).at(-1);
+    assert.equal(free.a, undefined);
+    assert.equal(free.b, undefined);
+    await p.mouse.click(1060, 320);
+    assert.equal(await topAt(800, 510), free.id);
+    await p.mouse.click(800, 510);
+    await drag(740, 510, 640, 480);
+    assert.equal((await nodes()).at(-1).a, child.id);
+    assert.equal(
+      await p.evaluate(() => {
+        const svg = art();
+        return svg.indexOf(doc.nodes[1].id) < svg.indexOf(doc.nodes[4].id);
+      }),
+      true,
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Blank canvas nested selection, grouping, labels, persistence and search passed",
