@@ -131,7 +131,7 @@
       <p>
         Click to place a shape or drag to size it. Hold Shift for a square or
         circle. Double-click an object to edit its text. Drag the label to
-        reposition it within a shape. Drag the shape itself to move both.
+        reposition it within a shape. Choose Left, Centre or Right in Edit text or Properties to align lines. Drag the shape itself to move both.
         Use Centre label in the properties panel to reset it.
       </p>
       <p>
@@ -159,8 +159,9 @@
     </dialog>
     <dialog id="editor">
       <form>
-        <b>Edit text</b
-        ><textarea
+        <b>Edit text</b>
+        <div id="textAlignment" role="group" aria-label="Text alignment"></div>
+        <textarea
           maxlength="600"
           placeholder="Type here…"
           aria-label="Label"

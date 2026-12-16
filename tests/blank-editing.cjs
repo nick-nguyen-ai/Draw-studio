@@ -252,6 +252,88 @@ const { chromium } = require("playwright"),
       }),
       true,
     );
+    await p.goto("http://127.0.0.1:8123/blank.html?new=1");
+    await p.waitForFunction(() => !document.body.inert);
+    await p.click('[aria-label="Text"]');
+    await p.mouse.click(550, 300);
+    const alignText = async (selector, name) =>
+      p.locator(selector).getByRole("button", { name, exact: true }).click();
+    await p.fill("#editor textarea", "A long first line\nShort");
+    await alignText("#textAlignment", "Left");
+    assert.equal(
+      await p
+        .locator("#editor textarea")
+        .evaluate((t) => getComputedStyle(t).textAlign),
+      "left",
+    );
+    await p.keyboard.press("Enter");
+    const checkLines = async (id, alignment) => {
+      const points = await p
+        .locator(`#paper [data-key="${id}"] text`)
+        .evaluateAll(
+          (lines, anchor) =>
+            lines.map((line) => {
+              const r = line.getBoundingClientRect();
+              return anchor === "left"
+                ? r.left
+                : anchor === "right"
+                  ? r.right
+                  : r.x + r.width / 2;
+            }),
+          alignment,
+        );
+      assert.equal(points.length, 2);
+      assert.ok(Math.abs(points[0] - points[1]) < 1, points);
+    };
+    const textNode = (await nodes())[0];
+    await checkLines(textNode.id, "left");
+    await alignText("#props", "Right");
+    await checkLines(textNode.id, "right");
+    await p.keyboard.press("Enter");
+    await alignText("#textAlignment", "Centre");
+    await p.click("#editor .close");
+    assert.equal((await nodes())[0].textAlign, "right");
+    await alignText("#props", "Centre");
+    await checkLines(textNode.id, "center");
+    await p.click("#undo");
+    await checkLines(textNode.id, "right");
+    await rect(380, 400, 800, 590);
+    await p.keyboard.press("Enter");
+    await p.fill("#editor textarea", "First line\nSecond");
+    await alignText("#textAlignment", "Left");
+    await p.click("#editor .gold");
+    const shape = (await nodes())[1];
+    await checkLines(shape.id, "left");
+    const block = await p.locator("#paper [data-label]").boundingBox();
+    assert.ok(block.x >= 380 && block.x < 390);
+    await drag(block.x + 12, block.y + 10, block.x + 112, block.y + 30);
+    const pos = (await nodes())[1].labelPos;
+    assert.ok(pos);
+    await alignText("#props", "Right");
+    assert.deepEqual((await nodes())[1].labelPos, pos);
+    await checkLines(shape.id, "right");
+    await p.reload();
+    await p.waitForFunction(() => !document.body.inert);
+    assert.equal((await nodes())[0].textAlign, "right");
+    assert.equal((await nodes())[1].textAlign, "right");
+    assert.equal(
+      await p.evaluate(() => art().includes('text-anchor="end"')),
+      true,
+    );
+    assert.equal(
+      await p.evaluate(() => {
+        try {
+          DS.validate(
+            { ...doc, nodes: [{ ...doc.nodes[0], textAlign: "bad" }] },
+            "blank",
+          );
+          return false;
+        } catch {
+          return true;
+        }
+      }),
+      true,
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Blank canvas nested selection, grouping, labels, persistence and search passed",

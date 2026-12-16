@@ -328,6 +328,15 @@ dialog::backdrop {
 #guide .close {
   float: right;
 }
+#textAlignment {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+#textAlignment button {
+  flex: 1;
+  padding: 6px;
+}
 textarea {
   height: 105px;
   resize: vertical;

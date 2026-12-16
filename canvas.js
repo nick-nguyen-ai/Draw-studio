@@ -407,6 +407,36 @@ function placeLabel(o, width, height, targetX = 0, targetY = 0) {
     maxX = Math.max(0, room(y, h) - w);
   return { x: clamp(targetX, -maxX, maxX), y, scale };
 }
+function canAlignText(o) {
+  return o.kind === "Text" || canPlaceLabel(o);
+}
+function setTextAlignment(o, value) {
+  if (!value || value === "center") delete o.textAlign;
+  else o.textAlign = value;
+}
+function alignmentButtons(row, initial, apply) {
+  row.replaceChildren();
+  const buttons = [];
+  function mark(value) {
+    for (const b of buttons) {
+      b.classList.toggle("on", b.value === value);
+      b.setAttribute("aria-pressed", String(b.value === value));
+    }
+  }
+  for (const value of ["left", "center", "right"]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.value = value;
+    b.textContent = { left: "Left", center: "Centre", right: "Right" }[value];
+    b.onclick = () => {
+      mark(value);
+      apply(value);
+    };
+    row.append(b);
+    buttons.push(b);
+  }
+  mark(initial);
+}
 function label(o) {
   if (!o.t) return "";
   let f =
@@ -426,22 +456,27 @@ function label(o) {
       ) || [""],
   );
   let size = Math.max(1, Math.min(o.size, (o.h - 4) / (lines.length * 1.2)));
-  let transform = "";
+  const side = o.textAlign === "left" ? -1 : o.textAlign === "right" ? 1 : 0;
+  const anchor = side < 0 ? "start" : side > 0 ? "end" : "middle";
+  let transform = "", x = side * Math.max(0, o.w / 2 - 6);
+  labelMeasure.font =
+    (doc.sketch || o.font === "Hand" ? "italic " : "") + size + "px " + f;
+  const maxWidth = Math.max(1, o.w - (side && o.kind === "Text" ? 12 : 6));
+  const measured = lines.map((line) => labelMeasure.measureText(line).width);
+  const fit = lines.map((line, i) =>
+    side ? measured[i] > maxWidth : line.length * size * 0.62 > o.w - 6,
+  );
   if (canPlaceLabel(o)) {
-    labelMeasure.font =
-      (doc.sketch || o.font === "Hand" ? "italic " : "") + size + "px " + f;
-    const widths = lines.map((line) =>
-      line.length * size * 0.62 > o.w - 6
-        ? Math.max(1, o.w - 6)
-        : labelMeasure.measureText(line).width,
-    );
+    const widths = measured.map((w, i) => fit[i] ? maxWidth : w);
     const width = Math.max(...widths) + 6,
       height = lines.length * size * 1.2 + 4;
+    // Align within a dragged block. Otherwise take it to the shape edge.
+    x = side * (width / 2 - 3);
     const p = placeLabel(
       o,
       width,
       height,
-      (o.labelPos?.[0] || 0) * o.w,
+      o.labelPos ? o.labelPos[0] * o.w : side * Math.max(0, (o.w - width) / 2 - 4),
       (o.labelPos?.[1] || 0) * o.h,
     );
     transform = `<g data-label="true" data-w="${width}" data-h="${height}" transform="translate(${p.x} ${p.y}) scale(${p.scale})"><rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" fill="transparent"/>`;
@@ -451,7 +486,7 @@ function label(o) {
     lines
       .map(
         (line, j) =>
-          `<text y="${(j - (lines.length - 1) / 2) * size * 1.2 + size * 0.33}" font-size="${size}" text-anchor="middle" fill="${o.ink}" font-family="${f}" font-style="${doc.sketch || o.font === "Hand" ? "italic" : "normal"}" ${line.length * size * 0.62 > o.w - 6 ? 'textLength="' + Math.max(1, o.w - 6) + '" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(line)}</text>`,
+          `<text x="${x}" y="${(j - (lines.length - 1) / 2) * size * 1.2 + size * 0.33}" font-size="${size}" text-anchor="${anchor}" fill="${o.ink}" font-family="${f}" font-style="${doc.sketch || o.font === "Hand" ? "italic" : "normal"}" ${fit[j] ? 'textLength="' + maxWidth + '" lengthAdjust="spacingAndGlyphs"' : ""}>${esc(line)}</text>`,
       )
       .join("") +
     (transform ? "</g>" : "")
@@ -633,6 +668,14 @@ function edit(o) {
   let d = $("editor"),
     t = d.querySelector("textarea");
   t.value = o.t;
+  const group = $("textAlignment");
+  group.hidden = !canAlignText(o);
+  t.style.textAlign = o.textAlign || "center";
+  if (!group.hidden)
+    alignmentButtons(group, t.style.textAlign, (value) => {
+      t.style.textAlign = value;
+      t.focus();
+    });
   $("detail").hidden = o.kind !== "Component";
   $("detail").value = o.d;
   d.showModal();
@@ -642,9 +685,11 @@ function edit(o) {
     e.preventDefault();
     d.close();
     change(() => {
+      const edited = o.t !== t.value;
       o.t = t.value;
       o.d = $("detail").value;
-      if (o.kind === "Text") {
+      if (canAlignText(o)) setTextAlignment(o, t.style.textAlign);
+      if (o.kind === "Text" && edited) {
         o.w = Math.max(
           80,
           Math.min(
@@ -787,8 +832,19 @@ function properties() {
   }
   section(n > 1 ? n + " selected" : o.kind);
   if (n === 1 && o.kind !== "Pen" && !o.lock) btn("Edit text", () => edit(o));
+  const alignable = chosen().filter((v) => !v.lock && canAlignText(v));
+  if (alignable.length) {
+    section("Text alignment");
+    const values = new Set(alignable.map((v) => v.textAlign || "center"));
+    alignmentButtons(row, values.size === 1 ? [...values][0] : null, (value) =>
+      change(() => alignable.forEach((v) => setTextAlignment(v, value))),
+    );
+  }
   if (n === 1 && !o.lock && o.t && canPlaceLabel(o)) {
-    if (o.labelPos) btn("Centre label", () => change(() => delete o.labelPos));
+    if (o.labelPos) btn("Centre label", () => change(() => {
+      delete o.labelPos;
+      delete o.textAlign;
+    }));
     const hint = document.createElement("small");
     hint.textContent = "Drag text to position it inside the shape.";
     row.append(hint);
