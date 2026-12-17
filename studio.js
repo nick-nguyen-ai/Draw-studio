@@ -134,6 +134,8 @@ const DS = (() => {
         )
       )
         fail("Invalid style");
+      if ("curve" in n && (!wire || n.elbow || !num(n.curve) || Math.abs(n.curve) > 5000))
+        fail("Invalid connector curve");
       if (wire) links.push(n);
       else targets.add(n.id);
     }

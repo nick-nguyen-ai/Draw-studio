@@ -81,7 +81,7 @@ def blank(o):
     wire = k in ("Line", "Arrow")
     movable = k in ("Rectangle", "Rounded", "Ellipse", "Diamond", "Triangle", "Hexagon", "Note")
     fields(o, BASE + (" k" if k == "Component" else ""),
-           "group lock dash" + (" preset" if k != "Component" else "") + (" labelPos" if movable else "") + (" textAlign" if movable or k == "Text" else "") + (" tech display" if k == "Component" else "") + (" a b elbow" if wire else ""))
+           "group lock dash" + (" preset" if k != "Component" else "") + (" labelPos" if movable else "") + (" textAlign" if movable or k == "Text" else "") + (" tech display" if k == "Component" else "") + (" a b elbow curve" if wire else ""))
     if "preset" in o:
         require(type(o["preset"]) is str and len(o["preset"]) <= 64 and re.fullmatch(SLUG, o["preset"]), "invalid preset identifier")
     if "textAlign" in o:
@@ -92,6 +92,8 @@ def blank(o):
                 "invalid shape label position")
     for field in ("w", "h", "angle", "size", "width", "opacity"):
         require(number(o[field]), f"invalid {field}")
+    if "curve" in o:
+        require(wire and not o.get("elbow") and number(o["curve"]) and abs(o["curve"]) <= 5000, "invalid connector curve")
     require(wire or min(o["w"], o["h"]) > 0, "non-positive size")
     require(0.1 <= o["opacity"] <= 1 and 1 <= o["size"] <= 100, "invalid opacity or size")
     require(o["width"] in (1, 2, 4, 7), "unsupported stroke")
@@ -251,7 +253,9 @@ def test():
                dict(base, nodes=[dict(node,t="x"*25)])]
     for alignment in ("left", "center", "right"):
         validate(dict(board, nodes=[dict(shape, kind="Text", t="Title", textAlign=alignment)]))
-    for bad in [dict(textAlign="justify"), dict(kind="Arrow",textAlign="left"), dict(labelPos=[1,0]), dict(labelPos=[True,0]), dict(labelPos=[]),
+    validate(dict(board, nodes=[dict(shape, kind="Arrow", curve=-36)]))
+    for bad in [dict(curve=1), dict(kind="Arrow", curve=True), dict(kind="Line", curve=1, elbow=True), dict(kind="Arrow", curve=5001),
+                dict(textAlign="justify"), dict(kind="Arrow",textAlign="left"), dict(labelPos=[1,0]), dict(labelPos=[True,0]), dict(labelPos=[]),
                 dict(kind="Text", labelPos=[0,0]), dict(ink="red"), dict(kind="Arrow",a="bad"), dict(w=0), dict(t="<svg>"),
                 dict(x=float("inf")), dict(html="x"), dict(font="custom"), dict(points=[[0,1]])]:
         invalid.append(dict(board, nodes=[dict(shape, **bad)]))
@@ -261,7 +265,7 @@ def test():
         except ValueError:
             continue
         raise ValueError(f"negative test {i} failed")
-    print(f"Passed 6 valid and {len(invalid)} invalid document tests")
+    print(f"Passed 7 valid and {len(invalid)} invalid document tests")
 
 
 if __name__ == "__main__":
