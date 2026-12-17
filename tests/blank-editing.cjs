@@ -334,9 +334,111 @@ const { chromium } = require("playwright"),
       }),
       true,
     );
+    // A first, B second, then C inside B. Drag upwards from C across B.
+    await p.goto("http://127.0.0.1:8123/blank.html?new=1");
+    await p.waitForFunction(() => !document.body.inert);
+    await rect(430, 150, 670, 240);
+    await rect(300, 350, 960, 650);
+    await rect(500, 475, 600, 525);
+    const [a, b, c] = await nodes();
+    await p.click("[aria-label=Arrow]");
+    await p.mouse.move(550, 500);
+    await p.mouse.down();
+    await p.mouse.move(550, 405);
+    const crossing = (await nodes()).at(-1);
+    assert.equal(await p.locator("#paper [data-connection-target]").count(), 1);
+    await p.mouse.move(550, 350);
+    assert.equal((await nodes()).at(-1).b, undefined);
+    await p.mouse.move(550, 190);
+    await p.mouse.up();
+    const exact = (await nodes()).at(-1);
+    assert.equal(exact.a, c.id);
+    assert.equal(exact.b, a.id);
+    await p.mouse.click(1040, 320);
+    assert.equal(await topAt(550, 410), exact.id);
+    await p.click("#undo");
+    await connect(550, 500, 550, 350);
+    assert.equal((await nodes()).at(-1).b, b.id);
+    assert.equal(await p.evaluate(() => ends(doc.nodes.at(-1))[1][1]), -50);
+    await p.click("#undo");
+    await connect(550, 472, 550, 243);
+    const edge = (await nodes()).at(-1);
+    assert.equal(crossing.b, undefined, "B stole the drag from C");
+    assert.equal(edge.a, c.id);
+    assert.equal(edge.b, a.id);
+    const route = (name) =>
+      p.locator("#props").getByRole("button", { name, exact: true }).click();
+    await route("Curved");
+    const path = () =>
+      p
+        .locator(`#paper [data-key="${edge.id}"] g path`)
+        .first()
+        .getAttribute("d");
+    assert.match(await path(), /Q/);
+    const handle = p.locator('#paper [data-h="curve"]');
+    const knob = await handle.boundingBox();
+    await drag(knob.x + knob.width / 2, knob.y + knob.height / 2, 420, 358);
+    const curved = (await nodes()).at(-1);
+    assert.ok(Math.abs(curved.curve + 130) < 1);
+    assert.equal(curved.a, c.id);
+    assert.equal(curved.b, a.id);
+    assert.equal(await p.evaluate(() => bounds(doc.nodes.at(-1))[0]), -260);
+    const angle = await p
+      .locator(`#paper [data-key="${edge.id}"] g path`)
+      .last()
+      .getAttribute("transform");
+    assert.ok(
+      Math.abs(
+        Number(angle.match(/rotate\(([^)]+)/)[1]) -
+          (Math.atan2(-117.5, 260) * 180) / Math.PI,
+      ) < 0.01,
+    );
+    await route("Elbow");
+    assert.equal((await nodes()).at(-1).elbow, true);
+    assert.equal((await nodes()).at(-1).curve, undefined);
+    await route("Straight");
+    assert.match(await path(), /L/);
+    await p.click("#undo");
+    await p.click("#undo");
+    assert.equal((await nodes()).at(-1).curve, curved.curve);
+    await drag(550, 500, 610, 540);
+    const movedArrow = (await nodes()).at(-1);
+    assert.equal(movedArrow.a, c.id);
+    assert.equal(movedArrow.b, a.id);
+    assert.match(await path(), /Q/);
+    const exported = p.waitForEvent("download");
+    await p.click("#export");
+    await p.click('[data-format="svg"]');
+    const curveSvg = require("node:fs").readFileSync(
+      await (await exported).path(),
+      "utf8",
+    );
+    assert.ok(curveSvg.includes(await path()));
+    await p.reload();
+    await p.waitForFunction(() => !document.body.inert);
+    assert.equal((await nodes()).at(-1).curve, curved.curve);
+    assert.match(await path(), /Q/);
+    assert.equal(
+      await p.evaluate(() => {
+        const o = doc.nodes.at(-1);
+        try {
+          DS.validate(
+            {
+              ...doc,
+              nodes: [...doc.nodes.slice(0, -1), { ...o, curve: "bad" }],
+            },
+            "blank",
+          );
+          return false;
+        } catch {
+          return true;
+        }
+      }),
+      true,
+    );
     assert.deepEqual(errors, []);
     console.log(
-      "Blank canvas nested selection, grouping, labels, persistence and search passed",
+      "Blank canvas editing, nested connectors, alignment and curved arrows passed",
     );
   } finally {
     await browser.close();

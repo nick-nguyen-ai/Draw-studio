@@ -1,5 +1,13 @@
 # SketchPad changelog
 
+## 2026-12-17 — Nested arrow targeting and curved connectors
+
+Based on [566fb19](https://github.com/nick-nguyen-ai/Draw-studio/commit/566fb19c69c5e72db65c46613221d3fd653d86ca) after PR #10.
+
+- Port the Blank Canvas changes in `canvas.js`. Arrow and line endpoints now tolerate a seven-screen-pixel miss and prefer nested children to enclosing frames. Dragging across a container keeps the preview on the pointer. Release on its border to attach to it. Highlights show which objects are attached. Drag an existing endpoint to repair an incorrect connection.
+- In Properties select Straight, Elbow or Curved. Drag the middle handle to bend a curve. The arrowhead follows the tangent and the label follows the midpoint. Existing straight and elbow paths retain their modes.
+- Include the optional signed `curve` field in both `studio.js` and `tools/diagrams.py` validators before contributing boards. Keep the help in `blank.html` and `README.md`. Run `tests/blank-editing.cjs` against the built app and the diagram validation suite. Coverage includes creating A, then B, then C inside B, connecting C to A, edge tolerance, frame release, curve adjustment, persistence and SVG export.
+
 ## 2026-12-16 — Blank canvas text alignment
 
 Based on [20711a7](https://github.com/nick-nguyen-ai/Draw-studio/commit/20711a718e123a307d0af34d5dd7873134ce93b6) after PR #9.

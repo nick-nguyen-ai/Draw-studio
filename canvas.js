@@ -279,11 +279,39 @@ function ends(o) {
     b = get(o.b),
     p = a ? [a.x, a.y] : [o.x, o.y],
     q = b ? [b.x, b.y] : [o.x + o.w, o.y + o.h];
+  // For a child-to-frame link use the chosen side of the frame.
+  if (a && b && enclosesShape(b, a)) {
+    const end = anchor(b, [o.x + o.w, o.y + o.h]);
+    return [anchor(a, end), end];
+  }
+  if (a && b && enclosesShape(a, b)) {
+    const start = anchor(a, [o.x, o.y]);
+    return [start, anchor(b, start)];
+  }
   return [a ? anchor(a, q) : p, b ? anchor(b, p) : q];
+}
+// Store the signed distance of the curve midpoint from the chord.
+function curveGeometry([[x, y], [u, v]], amount) {
+  const length = Math.hypot(u - x, v - y) || 1;
+  const nx = (y - v) / length, ny = (u - x) / length;
+  const mx = (x + u) / 2, my = (y + v) / 2;
+  return { nx, ny, mx, my, x: mx + nx * amount, y: my + ny * amount,
+    controlX: mx + 2 * nx * amount, controlY: my + 2 * ny * amount };
+}
+function curveRange(a, c, b) {
+  const t = (a - c) / (a - 2 * c + b);
+  const extremum = t > 0 && t < 1 ? (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b : a;
+  return [Math.min(a, b, extremum), Math.max(a, b, extremum)];
 }
 function bounds(o) {
   if (wire(o)) {
-    let [[x, y], [u, v]] = ends(o);
+    const points = ends(o), [[x, y], [u, v]] = points;
+    if (o.curve != null) {
+      const c = curveGeometry(points, o.curve);
+      const [left, right] = curveRange(x, c.controlX, u);
+      const [top, bottom] = curveRange(y, c.controlY, v);
+      return [left, top, right, bottom];
+    }
     return [Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v)];
   }
   let [w, h] = [o.w, o.h].map((v) => Math.abs(v) / 2),
@@ -501,17 +529,20 @@ function render(o) {
     hit = "",
     text = "";
   if (wire(o)) {
-    let [[u, v], [r, s]] = ends(o),
-      bend = o.elbow && Math.abs(s - v) > 2 && Math.abs(u - r) > 2,
-      d = bend ? `M${u} ${v}H${(u + r) / 2}V${s}H${r}` : `M${u} ${v}L${r} ${s}`;
+    const points = ends(o), [[u, v], [r, s]] = points;
+    const c = curveGeometry(points, o.curve ?? 0);
+    const bend = o.elbow && Math.abs(s - v) > 2 && Math.abs(u - r) > 2;
+    const d = o.curve != null
+      ? `M${u} ${v}Q${c.controlX} ${c.controlY} ${r} ${s}`
+      : bend ? `M${u} ${v}H${c.mx}V${s}H${r}` : `M${u} ${v}L${r} ${s}`;
     hit = `<path d="${d}" stroke="transparent" stroke-width="16" fill="none"/>`;
     art =
       `<path d="${d}"/>` +
       (k === "Arrow"
-        ? `<path transform="translate(${r} ${s}) rotate(${(Math.atan2(bend ? 0 : s - v, r - u) * 180) / Math.PI})" d="M-12 -6L0 0-12 6" fill="none" stroke-dasharray="none"/>`
+        ? `<path transform="translate(${r} ${s}) rotate(${(Math.atan2(bend ? 0 : s - c.controlY, r - c.controlX) * 180) / Math.PI})" d="M-12 -6L0 0-12 6" fill="none" stroke-dasharray="none"/>`
         : "");
     if (o.t)
-      text = `<text x="${(u + r) / 2}" y="${(v + s) / 2 + 4}" font-size="14" fill="${o.ink}" text-anchor="middle" font-family="Arial" paint-order="stroke" stroke="white" stroke-width="5">${esc(o.t)}</text>`;
+      text = `<text x="${c.x}" y="${c.y + 4}" font-size="14" fill="${o.ink}" text-anchor="middle" font-family="Arial" paint-order="stroke" stroke="white" stroke-width="5">${esc(o.t)}</text>`;
   } else if (k === "Component")
     return `<g data-key="${o.id}" transform="${transform} scale(${w / 248} ${h / 112})" opacity="${o.opacity}">${card({ ...o, id: 0, x: 0, y: 0 }, false)}</g>`;
   else if (k === "Pen") {
@@ -589,11 +620,16 @@ function outline(o) {
     `<circle data-h="${h}" cx="${u}" cy="${v}" r="${6 / z}" fill="white" pointer-events="all" style="cursor:crosshair"/>`;
   let marks = "";
   if (selected.length === 1 && !o.lock) {
-    if (wire(o))
-      marks = ends(o)
+    if (wire(o)) {
+      const points = ends(o);
+      if (o.curve != null) {
+        const c = curveGeometry(points, o.curve);
+        marks = handle(c.x, c.y, "curve");
+      }
+      marks += points
         .map(([u, v], j) => handle(u, v, j ? "end" : "start"))
         .join("");
-    else
+    } else
       marks = handle(r + p, b + p, "size") + handle(o.x, y - 24 / z, "rotate");
   }
   return `<g stroke="${o.lock ? "#d68b00" : "#6654d9"}" stroke-width="${1.6 / z}" fill="none" pointer-events="none"><rect x="${x - p}" y="${y - p}" width="${r - x + p * 2}" height="${b - y + p * 2}" stroke-dasharray="${5 / z} ${3 / z}"/>${marks}</g>`;
@@ -624,6 +660,14 @@ function draw() {
   let group = resizeGroup();
   let s =
     art() + (group ? groupOutline(group) : chosen().map(outline).join(""));
+  if (gesture?.obj && wire(gesture.obj) && ["create", "start", "end"].includes(gesture.mode)) {
+    for (const id of [gesture.obj.a, gesture.obj.b]) {
+      const target = get(id);
+      if (!target) continue;
+      const [l, t, r, b] = bounds(target);
+      s += `<rect data-connection-target="${id}" x="${l}" y="${t}" width="${r-l}" height="${b-t}" fill="#6654d912" stroke="#6654d9" stroke-width="${2/z}" pointer-events="none"/>`;
+    }
+  }
   if (gesture?.mode === "box" && gesture.rect) {
     let [l, t, r, b] = gesture.rect;
     s += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" stroke="#6654d9" fill="#6654d91a"/>`;
@@ -902,7 +946,29 @@ function properties() {
         "#bad9ff",
         "#adedd5",
       ]);
-    if (wire(o)) btn("Elbow", () => setProp("elbow", !o.elbow), o.elbow);
+    if (wire(o)) {
+      section("Connector path");
+      const active = o.curve != null ? "Curved" : o.elbow ? "Elbow" : "Straight";
+      for (const path of ["Straight", "Elbow", "Curved"]) {
+        const button = btn(path, () => change(() => {
+          if (o.lock || path === active) return;
+          delete o.elbow;
+          delete o.curve;
+          if (path === "Elbow") o.elbow = true;
+          if (path === "Curved") {
+            const [[x, y], [u, v]] = ends(o);
+            o.curve = Math.min(80, Math.max(18, Math.hypot(u - x, v - y) / 4));
+          }
+        }), active === path);
+        button.disabled = !!o.lock;
+        button.setAttribute("aria-pressed", String(active === path));
+      }
+      if (o.curve != null) {
+        const hint = document.createElement("small");
+        hint.textContent = "Drag the middle handle to bend the path.";
+        row.append(hint);
+      }
+    }
     if (!["Text", "Note"].includes(o.kind)) {
       section("Stroke");
       for (let w of [1, 2, 4, 7])
@@ -952,9 +1018,40 @@ function containsPoint(o, x, y) {
   if (o.angle) [u, v] = rotate([u, v], -o.angle);
   return Math.abs(u) <= o.w / 2 && Math.abs(v) <= o.h / 2;
 }
-function under(x, y, free) {
+// Use screen pixels so a near miss at a child's edge won't pick its parent.
+function under(x, y, free, fixedId, release = false) {
   if (free) return;
-  return objects().slice().reverse().find((o) => !stroke(o) && containsPoint(o, x, y));
+  const fixed = get(fixedId), tolerance = 7 / z;
+  let best, distance = Infinity;
+  for (let i = objects().length - 1; i >= 0; i--) {
+    const o = objects()[i];
+    if (stroke(o)) continue;
+    const [u, v] = rotate([x - o.x, y - o.y], -o.angle);
+    const dx = Math.abs(u) - o.w / 2, dy = Math.abs(v) - o.h / 2;
+    const gap = Math.hypot(Math.max(0, dx), Math.max(0, dy));
+    if (gap > tolerance) continue;
+    if (o === fixed) {
+      if (!gap) return;
+      continue;
+    }
+    // Crossing a frame should follow the pointer. Its border remains a target.
+    if (fixed && enclosesShape(o, fixed) &&
+        (!release || Math.max(dx, dy) < -tolerance)) continue;
+    if (best && enclosesShape(o, best)) continue;
+    if (!best || gap < distance || enclosesShape(best, o)) {
+      best = o;
+      distance = gap;
+    }
+  }
+  return best;
+}
+function enclosesShape(outer, inner) {
+  if (outer.w * outer.h <= inner.w * inner.h) return false;
+  const [u, v] = rotate([inner.x - outer.x, inner.y - outer.y], -outer.angle);
+  const angle = rad(inner.angle - outer.angle);
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  return 2 * Math.abs(u) + inner.w * c + inner.h * s <= outer.w + 1e-6 &&
+    2 * Math.abs(v) + inner.w * s + inner.h * c <= outer.h + 1e-6;
 }
 // Both selection paths use the same full-enclosure rule in board coordinates.
 function enclosed([l, t, r, b], base = []) {
@@ -1148,19 +1245,24 @@ paper.onpointermove = (e) => {
       if (e.shiftKey || o.kind === "Component") o.h = (u.h * o.w) / u.w;
       break;
     }
+    case "curve": {
+      const c = curveGeometry(ends(o), 0);
+      o.curve = Math.max(-5000, Math.min(5000, (x - c.mx) * c.nx + (y - c.my) * c.ny));
+      break;
+    }
     case "start": {
       let v = g.orig;
       o.x = round(x);
       o.y = round(y);
       o.w = v.w + v.x - o.x;
       o.h = v.h + v.y - o.y;
-      o.a = under(x, y, e.altKey)?.id;
+      o.a = under(x, y, e.altKey, o.b, e.type === "pointerup")?.id;
       break;
     }
     case "end":
       o.w = round(x) - o.x;
       o.h = round(y) - o.y;
-      o.b = under(x, y, e.altKey)?.id;
+      o.b = under(x, y, e.altKey, o.a, e.type === "pointerup")?.id;
       break;
     case "create":
       if (o.kind === "Pen") {
@@ -1169,8 +1271,7 @@ paper.onpointermove = (e) => {
       } else if (wire(o)) {
         o.w = round(x) - o.x;
         o.h = round(y) - o.y;
-        o.b = under(x, y, e.altKey)?.id;
-        if (o.a === o.b) o.b = undefined;
+        o.b = under(x, y, e.altKey, o.a, e.type === "pointerup")?.id;
       } else {
         dx = round(x) - round(g.x);
         dy = round(y) - round(g.y);
@@ -1187,6 +1288,9 @@ let lastTap;
 paper.onpointerup = (e) => {
   let g = gesture;
   if (!g || g.pid !== e.pointerId) return;
+  // A fast release can land beyond the last pointermove.
+  if (g.obj && wire(g.obj) && ["create", "start", "end", "curve"].includes(g.mode))
+    paper.onpointermove(e);
   gesture = null;
   let o = g.obj;
   if (g.mode === "box") tool = "Select";
